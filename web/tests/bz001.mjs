@@ -21,7 +21,7 @@ const key = await readFile(env.TEST_PRIVATE_KEY);
 const b64 = (val) => Buffer.from(JSON.stringify(val)).toString("base64url");
 function token(sub, exp = Math.floor(Date.now() / 1000) + 900, claims = {}) {
   const data =
-    b64({ alg: "RS256", typ: "JWT" }) +
+    b64({ alg: "RS256", typ: "JWT", kid: "test" }) +
     "." +
     b64({
       sub,

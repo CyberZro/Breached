@@ -2,7 +2,7 @@ use crate::{
     App,
     auth::{self, Verifier},
     db::{self, Actor, AnyError, Fault, Result},
-    exports, read, workflow,
+    exports, metrics, read, workflow,
 };
 use axum::{
     Extension, Json, Router,
@@ -176,6 +176,11 @@ pub async fn serve(
     db::runtime_role(&pool, "bz_api").await?;
     let app = App {
         pool,
+        authority: Arc::new(
+            uri.authority()
+                .ok_or("missing origin authority")?
+                .to_string(),
+        ),
         verifier,
         origin: Arc::new(origin),
         fixture_clock: test_time,
@@ -198,13 +203,18 @@ pub async fn serve(
             )
                 .into_response()
         });
-    let routes = Router::new()
+    let mut routes = Router::new()
         .nest("/api/v1", api)
         .fallback_service(ServeDir::new(root))
         .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(middleware::from_fn_with_state(app.clone(), auth::guard))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(addr).await?;
+    if let Some(path) = std::env::var_os("DESK_METRICS_SOCKET") {
+        let state = Arc::new(metrics::Metrics::default());
+        metrics::start(std::path::Path::new(&path), state.clone())?;
+        routes = routes.layer(middleware::from_fn_with_state(state, metrics::measure));
+    }
     eprintln!("origin ready");
     axum::serve(listener, routes).await?;
     Ok(())

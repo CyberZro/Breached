@@ -1,5 +1,11 @@
 # Breach Desk threat model
 
+## Phase 2 staff access and recovery
+
+The release verifier resolves RS256 keys by `kid` from an issuer-bound cache published atomically by the separate HTTPS updater. The origin rejects missing, stale and mismatched keysets. The publisher uses the configured Cloudflare team's exact certificate URL and system TLS verification. Release requests also require the configured HTTP host, and writes require the configured origin. The tunnel template allows one host and denies unmatched ingress. The service templates separate API, worker, key refresh, backup and tunnel identities.
+
+Latency metrics use a local Unix socket. Database aggregates require a separate role without direct case or evidence reads. Encrypted base backups and WAL use a public recipient certificate on the source host. The private recovery key stays separate. Point-in-time recovery runs with private local access, archiving disabled and runtime logins disabled at reconciliation. An independently reviewed ledger reapplies erasures and revocations before the system reopens. [Staging instructions](ops/README.md) · [Recovery runbook](ops/RESTORE.md)
+
 ## Phase 1 runtime boundaries
 
 The API and worker require `AI_ENABLED=false`, separate unprivileged PostgreSQL logins and a local Unix socket. The API binds to loopback and validates the Access assertion on both static routes and API calls. A single trusted RSA key, team issuer and application audience are configured at process start. The preprovisioned principal and membership must still be active on each request. Writes check the browser's exact origin. Data responses are private and uncached and the static build supplies script hashes for the CSP.

@@ -1,0 +1,14 @@
+postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+psql (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+PASS private Unix socket, TCP disabled
+PASS migration on clean native database as non-superuser owner
+PASS database monitoring role can read aggregates only
+PASS release origin key overlap, retirement, stale cache, time claims, offboarding and alternate paths
+PASS Unix-only HTTP metrics without actor or route labels
+
+PASS native worker restart reclaimed an interrupted job after lease expiry
+PASS encrypted base backup and archived WAL reached the named PostgreSQL recovery target
+PASS tampered ciphertext, wrong ledger digest and runtime logins blocked recovery actions
+PASS isolated replay preserved offboarding, grant revocation and case erasure on repeat
+Local encrypted backup and isolated recovery drill elapsed 7.2 s
+PASS Phase 2 local staff-access and recovery gate

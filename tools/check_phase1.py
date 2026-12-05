@@ -19,6 +19,7 @@ import check_phase0 as foundation
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests/phase1"))
 from local_gateway import gateway
+from local_keys import make_key
 
 
 def port():
@@ -154,24 +155,12 @@ def main():
         )
         if db.query("SELECT count(*) FROM desk.cases") != "0":
             raise RuntimeError("Phase 1 must start with an empty work queue")
-        private, public = work / "test.pem", work / "test.pub"
-        subprocess.run(
-            [
-                "openssl",
-                "genpkey",
-                "-algorithm",
-                "RSA",
-                "-pkeyopt",
-                "rsa_keygen_bits:2048",
-                "-out",
-                private,
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            ["openssl", "pkey", "-in", private, "-pubout", "-out", public], check=True
+        private, public, jwk = make_key(work, "test")
+        keyset = work / "keys.json"
+        keyset.write_text(
+            json.dumps(
+                {"issuer": "https://fixture-team.cloudflareaccess.com", "keys": [jwk]}
+            )
         )
         dsn = (
             "host="
@@ -210,7 +199,7 @@ def main():
                 "DESK_ORIGIN": prod_url,
                 "ACCESS_ISSUER": "https://fixture-team.cloudflareaccess.com",
                 "ACCESS_AUDIENCE": "bz001",
-                "ACCESS_PUBLIC_KEY_FILE": str(public),
+                "ACCESS_KEYSET_FILE": str(keyset),
             }
             release = stack.enter_context(
                 process(target / "breach-api", prod_env, work / "release.log")

@@ -1,5 +1,14 @@
 # Breach Desk decisions
 
+## Phase 2
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Refresh Cloudflare keys in a separate service | The API and worker remain local-only. The HTTPS updater publishes the current key set atomically once a minute. The API accepts keys for up to ten minutes since the last refresh, then fails closed. |
+| Keep metrics private and aggregate | The HTTP counters use a Unix socket. Database gauges are read by a monitoring login that cannot select records. The single incident-desk origin can report coarse health without labels for cases, users or mailboxes. |
+| Seal base backups and archived WAL for a separate recovery recipient | The source host only needs the recipient's public certificate. A separate host verifies and decrypts the backup for point-in-time recovery. Trust also depends on independent archive custody and the approved backup digest. |
+| Reconcile from an independently retained ledger | Recovery can predate an erasure or revocation. Replaying independently authorized records before runtime logins are enabled preserves those decisions. Old export snapshots and artifacts are cleared as part of reconciliation. |
+
 ## Phase 1
 
 | Decision | Reason and trade-off |

@@ -1,0 +1,22 @@
+[Unit]
+Description=Refresh Cloudflare Access public signing keys
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=breach-keys
+Group=breach-keys
+EnvironmentFile=/etc/breach-desk/access.env
+StateDirectory=breach-desk-keys
+StateDirectoryMode=0750
+ExecStart=/usr/bin/python3 /opt/breach-desk/current/tools/refresh_access_keys.py ${ACCESS_ISSUER} /var/lib/breach-desk-keys/access.json
+TimeoutStartSec=20
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

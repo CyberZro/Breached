@@ -1,0 +1,23 @@
+[Unit]
+Description=CyberZro Breach Desk export worker
+After=postgresql.service
+
+[Service]
+Type=exec
+User=breach-worker
+Group=breach-worker
+EnvironmentFile=/etc/breach-desk/worker.env
+ExecStart=/opt/breach-desk/current/bin/breach-worker
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+
+[Install]
+WantedBy=multi-user.target

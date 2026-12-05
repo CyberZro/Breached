@@ -1,0 +1,10 @@
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: /etc/breach-desk/tunnel-credentials.json
+no-autoupdate: true
+metrics: 127.0.0.1:20241
+ingress:
+  - hostname: desk.example.test
+    service: http://127.0.0.1:3137
+    originRequest:
+      httpHostHeader: desk.example.test
+  - service: http_status:404

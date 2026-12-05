@@ -1,0 +1,29 @@
+[Unit]
+Description=CyberZro Breach Desk API
+After=postgresql.service breach-desk-access-keys.service
+Wants=breach-desk-access-keys.timer
+
+[Service]
+Type=exec
+User=breach-api
+Group=breach-api
+SupplementaryGroups=breach-keys
+EnvironmentFile=/etc/breach-desk/access.env
+EnvironmentFile=/etc/breach-desk/api.env
+ExecStart=/opt/breach-desk/current/bin/breach-api
+Restart=on-failure
+RuntimeDirectory=breach-desk-api
+RuntimeDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

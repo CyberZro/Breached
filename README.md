@@ -1,6 +1,16 @@
 # Breached
 See if you have been breached and take control of your digital footprint.
 
+## CyberZro Breach Desk · Phase 2
+
+Phase 2 adds rotating Cloudflare Access keys, private-origin deployment templates, local metrics and encrypted PostgreSQL recovery. The local gate tests the release validator, worker restart and recovery to a point before a deletion and an offboarding. See the [acceptance report](docs/phase-2-report.md), [staging guide](ops/README.md) and [recovery runbook](ops/RESTORE.md).
+
+Run the Phase 1 build and test command below first, then run the Phase 2 gate using the same binaries and static export.
+
+```sh
+AI_ENABLED=false PG_BINDIR=/usr/lib/postgresql/17/bin python3 tools/check_phase2.py
+```
+
 ## CyberZro Breach Desk · Phase 1
 
 The staff desk takes a mailbox-forwarder investigation from first observation through accepted ownership, verified removal, handoff and scoped export. The public branch contains synthetic records. The complete BZ-001 run uses a real Chromium browser, the Rust API, native PostgreSQL and a separate export worker with AI disabled. [Acceptance report](docs/phase-1-report.md) · [API contract](docs/openapi.json)
