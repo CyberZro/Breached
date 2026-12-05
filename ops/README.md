@@ -43,6 +43,8 @@ curl -i http://127.0.0.1:3137/queue/
 
 Expect the loopback listener, an HTTP 401 from unsigned direct navigation and PostgreSQL on a Unix socket. Check firewall rules and check direct origin addresses from outside the host. In staging, start the tunnel after confirming those results. Confirm Access protects the shell, API and download paths and an alternate route fails. Review original response headers, active-session offboarding and key cache updates before accepting real evidence. [Cloudflare assertion validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) · [Cloudflare MFA policy](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/mfa-requirements/)
 
+Use the [staging sign-off](STAGING.md) to run the read-only host and external checks and record named-operator and recovery evidence before admitting live cases.
+
 ## Monitor and roll back
 
 Run the following checks on the origin. Keep the metrics socket and database monitoring credential private.

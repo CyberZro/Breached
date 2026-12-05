@@ -1,0 +1,10 @@
+postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+psql (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+PASS TLS edge fixture protects four routes and rejects a public download, wrong Access team and untrusted TLS
+PASS edge checks never followed challenges or emitted their query parameters
+PASS private Unix socket, TCP disabled
+PASS migration on clean native database as non-superuser owner
+PASS local host checks used the release API, worker, Unix metrics socket, native PostgreSQL and encrypted artifacts
+PASS host checks failed on a stale Access key cache and an inactive backup timer
+Fixture service-state values were simulated. systemd and live Cloudflare were not exercised.
+PASS staging verification fixture
