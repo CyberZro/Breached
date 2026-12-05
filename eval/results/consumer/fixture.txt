@@ -1,0 +1,4 @@
+PASS private password check sends only five hash characters, uses padding, ignores padding hits and fails closed
+PASS deletion draft validates public links, preserves editable text and copies or downloads without delivery
+PASS official email handoff, focused guides, narrow screens and no other outbound requests
+PASS consumer browser gate

@@ -1,4 +1,4 @@
-# Source registry · policy v0.1
+# Breach Desk source registry · policy v0.1
 
 Policy review date is 2026-12-04. This registry records project decisions. A provider’s published help page describes a capability. Account entitlement, permitted purpose, data retention and disclosure rights require separate evidence. A pending decision disables the relevant operation.
 
@@ -26,3 +26,7 @@ The sole approved plan is offline synthetic development and review. Attribution 
 **Observed in Phase 1.** Synthetic records exercised the reviewed-manual intake identity and the authorized, human-collected configuration check. The acceptance package includes actual browser downloads from this run. Live collection and retention still require per-source approval. [Acceptance evidence](phase-1-report.md)
 
 The handoff identifies these starting points for later contract review. No entitlement or reuse right has been verified for these providers. [HIBP terms](https://haveibeenpwned.com/TermsOfUse) · [LeakCheck documentation](https://docs.leakcheck.io/overview) · [XposedOrNot terms](https://xposedornot.com/terms) · [Hudson Rock terms](https://www.hudsonrock.com/tos)
+
+## Separate consumer portal
+
+The static consumer portal links directly to Have I Been Pwned for email breach checks and enrollments. It sends a five-character hash prefix to the freely available Pwned Passwords range endpoint only when the user requests a password check. Suffix matching stays in the browser and the site does not retain the result or republish any provider records. Staff Desk provider permissions above continue to apply to its operational data. [Consumer data handling](consumer-portal.md) · [Public Pwned Passwords API](https://haveibeenpwned.com/API/v3#PwnedPasswords)

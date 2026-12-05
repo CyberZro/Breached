@@ -1,6 +1,10 @@
 # Breached
 See if you have been breached and take control of your digital footprint.
 
+## Breached · Personal privacy portal
+
+The consumer website leads with known exposure checks, personal-data deletion drafts and security guides. Password matches are checked privately in the browser. Email and personal-data breach results open on Have I Been Pwned. The consumer site can be hosted separately from the private staff desk. [Consumer portal and browser checks](docs/consumer-portal.md)
+
 ## CyberZro Breach Desk · Phase 2
 
 Phase 2 adds rotating Cloudflare Access keys, private-origin deployment templates, local metrics and encrypted PostgreSQL recovery. The local gate tests the release validator, worker restart and recovery to a point before a deletion and an offboarding. See the [acceptance report](docs/phase-2-report.md), [staging guide](ops/README.md) and [recovery runbook](ops/RESTORE.md).
