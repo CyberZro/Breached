@@ -1,0 +1,22 @@
+postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+psql (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+PASS generated OpenAPI matches all mounted API routes
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+PASS private Unix socket, TCP disabled
+PASS migration on clean native database as non-superuser owner
+PASS populated Phase 0 migration preserves historical cases, evidence and links
+PASS release/test identity boundary and exact-origin writes
+PASS BZ-001 01 scope and opaque lookups
+PASS BZ-001 02 intake through the queue and case UI
+PASS BZ-001 03 exact replay leaves business state intact
+PASS BZ-001 04 accepted ownership and independent evidence
+PASS BZ-001 05 removal reported separately
+PASS BZ-001 06 all six weak or unauthorized checks rejected
+PASS BZ-001 07 fresh scoped verification and residual impact
+PASS BZ-001 08 handoff accepted in a separate narrow-screen browser session
+PASS BZ-001 09 worker-generated downloads, redaction, cross-tenant denial and revocation
+PASS BZ-001 10 late replay and independent recurrence
+PASS BZ-001 11 independent source identity and database-enforced link isolation
+PASS competing commands, revision replay, ambiguous ordering and active-session offboarding
+PASS browser payloads matched all nine OpenAPI operations
+PASS Phase 1 browser / API / PostgreSQL / worker / export gate

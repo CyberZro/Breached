@@ -1,0 +1,1750 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CyberZro Breach Desk",
+    "version": "0.1.0",
+    "description": "Phase 1 synthetic incident workflow. Writes require the exact application Origin. Source identity is native only for the fixture adapter. Reviewed manual records use an import UUID and record number."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "accessAssertion": []
+    }
+  ],
+  "paths": {
+    "/me": {
+      "get": {
+        "operationId": "currentOperator",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/queue": {
+      "get": {
+        "operationId": "listCases",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/intake": {
+      "post": {
+        "operationId": "importObservation",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Intake"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{id}": {
+      "get": {
+        "operationId": "getCase",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/cases/{id}/actions": {
+      "post": {
+        "operationId": "recordAction",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/cases/{id}/verifications": {
+      "post": {
+        "operationId": "evaluateEvidence",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Verification"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/exports": {
+      "post": {
+        "operationId": "requestExport",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{id}": {
+      "get": {
+        "operationId": "jobStatus",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/exports/{id}": {
+      "get": {
+        "operationId": "downloadExport",
+        "responses": {
+          "200": {
+            "description": "Authorized result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Export"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "accessAssertion": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Cf-Access-Jwt-Assertion"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "can_record": {
+                  "type": "boolean"
+                },
+                "can_act": {
+                  "type": "boolean"
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "connection": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "policy": {
+                        "type": "string"
+                      },
+                      "family": {
+                        "type": "string",
+                        "enum": [
+                          "synthetic_hostinger",
+                          "manual_reviewed"
+                        ]
+                      },
+                      "intake": {
+                        "type": "boolean"
+                      },
+                      "recheck": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "connection",
+                      "policy",
+                      "family",
+                      "intake",
+                      "recheck"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "can_record",
+                "can_act",
+                "sources"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "data_mode": {
+            "type": "string",
+            "enum": [
+              "synthetic",
+              "manual"
+            ]
+          },
+          "ai_enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "id",
+          "organization",
+          "label",
+          "assets",
+          "data_mode",
+          "ai_enabled"
+        ],
+        "additionalProperties": false
+      },
+      "Queue": {
+        "type": "object",
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "workflow_ready": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "asset_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mailbox": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "triage",
+                    "investigating",
+                    "impact_review"
+                  ]
+                },
+                "authorization": {
+                  "type": "string",
+                  "enum": [
+                    "unknown",
+                    "owner_reports_unauthorized"
+                  ]
+                },
+                "mitigation": {
+                  "type": "string",
+                  "enum": [
+                    "unverified",
+                    "reported_pending_verification",
+                    "verified_absent_on_checked_surface"
+                  ]
+                },
+                "owner": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "owner_label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "offered_to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reported_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verified_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "can_view_evidence": {
+                  "type": "boolean"
+                },
+                "can_act": {
+                  "type": "boolean"
+                },
+                "can_export": {
+                  "type": "boolean"
+                },
+                "reopened": {
+                  "type": "boolean"
+                },
+                "needs_recheck": {
+                  "type": "boolean"
+                },
+                "message_impact": {
+                  "const": "unknown"
+                },
+                "actor_attribution": {
+                  "const": "unknown"
+                },
+                "other_forwarding_mechanisms": {
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "workflow_ready",
+                "id",
+                "asset_id",
+                "mailbox",
+                "version",
+                "state",
+                "authorization",
+                "mitigation",
+                "owner",
+                "owner_label",
+                "offered_to",
+                "reported_at",
+                "verified_at",
+                "updated_at",
+                "can_view_evidence",
+                "can_act",
+                "can_export",
+                "reopened",
+                "needs_recheck",
+                "message_impact",
+                "actor_attribution",
+                "other_forwarding_mechanisms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cases",
+          "next_cursor"
+        ],
+        "additionalProperties": false
+      },
+      "Case": {
+        "type": "object",
+        "properties": {
+          "workflow_ready": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mailbox": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "triage",
+              "investigating",
+              "impact_review"
+            ]
+          },
+          "authorization": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "owner_reports_unauthorized"
+            ]
+          },
+          "mitigation": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "reported_pending_verification",
+              "verified_absent_on_checked_surface"
+            ]
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offered_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reported_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "can_view_evidence": {
+            "type": "boolean"
+          },
+          "can_act": {
+            "type": "boolean"
+          },
+          "can_export": {
+            "type": "boolean"
+          },
+          "reopened": {
+            "type": "boolean"
+          },
+          "needs_recheck": {
+            "type": "boolean"
+          },
+          "message_impact": {
+            "const": "unknown"
+          },
+          "actor_attribution": {
+            "const": "unknown"
+          },
+          "other_forwarding_mechanisms": {
+            "const": "unknown"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy": {
+            "type": "string"
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "source_key": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "event_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "collected_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ingested_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "policy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "source_key",
+                "event_at",
+                "collected_at",
+                "ingested_at",
+                "policy",
+                "details"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "creation_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "opened_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "closed_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "creation_id",
+                "opened_at",
+                "closed_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "principal": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "details": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "version",
+                "kind",
+                "principal",
+                "at",
+                "recorded_at",
+                "details"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "verifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer"
+                },
+                "checked_asset": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "verifier": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "absent",
+                    "present",
+                    "indeterminate",
+                    "unsupported"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "version",
+                "checked_asset",
+                "verifier",
+                "outcome",
+                "reason",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "observation": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "proposed": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "observation",
+                "recorded_at",
+                "proposed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "responders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "workflow_ready",
+          "id",
+          "asset_id",
+          "mailbox",
+          "version",
+          "state",
+          "authorization",
+          "mitigation",
+          "owner",
+          "owner_label",
+          "offered_to",
+          "reported_at",
+          "verified_at",
+          "updated_at",
+          "can_view_evidence",
+          "can_act",
+          "can_export",
+          "reopened",
+          "needs_recheck",
+          "message_impact",
+          "actor_attribution",
+          "other_forwarding_mechanisms"
+        ],
+        "additionalProperties": false
+      },
+      "Intake": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connection": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy": {
+            "type": "string"
+          },
+          "source_key": {
+            "type": "string"
+          },
+          "import_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "record": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "destination": {
+            "type": "string"
+          },
+          "event_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "collected_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "connection",
+          "policy",
+          "destination",
+          "event_at",
+          "collected_at",
+          "evidence_ref"
+        ],
+        "additionalProperties": false
+      },
+      "IntakeResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "forwarder_created",
+              "forwarder_recreated",
+              "replay",
+              "revision_review",
+              "request_fresh_configuration"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "Action": {
+        "type": "object",
+        "properties": {
+          "expected_version": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "accept_assignment",
+              "owner_statement",
+              "access_log",
+              "record_mitigation",
+              "offer_handoff",
+              "accept_handoff"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "statement_by": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "collected_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_ref": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "Changed": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "Verification": {
+        "type": "object",
+        "properties": {
+          "expected_version": {
+            "type": "integer"
+          },
+          "checked_asset": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "absent",
+              "present",
+              "timeout"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "snapshot_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "collected_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "checked_asset",
+          "destination",
+          "surface",
+          "result",
+          "complete",
+          "snapshot_at",
+          "collected_at",
+          "evidence_ref"
+        ],
+        "additionalProperties": false
+      },
+      "CheckResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "absent",
+              "present",
+              "indeterminate",
+              "unsupported"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "outcome",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ExportRequest": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expected_version": {
+            "type": "integer"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "technical",
+              "executive"
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "expected_version",
+          "request_key",
+          "format"
+        ],
+        "additionalProperties": false
+      },
+      "Ticket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "ready",
+              "denied",
+              "review"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "technical",
+              "executive"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "format"
+        ],
+        "additionalProperties": false
+      },
+      "Export": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "const": 1
+              },
+              "format": {
+                "const": "executive"
+              },
+              "facts": {
+                "type": "object",
+                "properties": {
+                  "observed": {
+                    "const": "forwarder_created"
+                  },
+                  "case_version": {
+                    "type": "integer"
+                  },
+                  "authorization": {
+                    "type": "string",
+                    "enum": [
+                      "unknown",
+                      "owner_reports_unauthorized"
+                    ]
+                  },
+                  "mitigation": {
+                    "type": "string",
+                    "enum": [
+                      "unverified",
+                      "reported_pending_verification",
+                      "verified_absent_on_checked_surface"
+                    ]
+                  },
+                  "message_impact": {
+                    "const": "unknown"
+                  },
+                  "actor_attribution": {
+                    "const": "unknown"
+                  },
+                  "other_forwarding_mechanisms": {
+                    "const": "unknown"
+                  },
+                  "verified_at": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "occurrences": {
+                    "type": "integer"
+                  },
+                  "active_occurrences": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "observed",
+                  "case_version",
+                  "authorization",
+                  "mitigation",
+                  "message_impact",
+                  "actor_attribution",
+                  "other_forwarding_mechanisms",
+                  "verified_at",
+                  "occurrences",
+                  "active_occurrences"
+                ],
+                "additionalProperties": false
+              },
+              "open_question": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "format",
+              "facts",
+              "open_question"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "const": 1
+              },
+              "format": {
+                "const": "technical"
+              },
+              "facts": {
+                "type": "object",
+                "properties": {
+                  "observed": {
+                    "const": "forwarder_created"
+                  },
+                  "case_version": {
+                    "type": "integer"
+                  },
+                  "authorization": {
+                    "type": "string",
+                    "enum": [
+                      "unknown",
+                      "owner_reports_unauthorized"
+                    ]
+                  },
+                  "mitigation": {
+                    "type": "string",
+                    "enum": [
+                      "unverified",
+                      "reported_pending_verification",
+                      "verified_absent_on_checked_surface"
+                    ]
+                  },
+                  "message_impact": {
+                    "const": "unknown"
+                  },
+                  "actor_attribution": {
+                    "const": "unknown"
+                  },
+                  "other_forwarding_mechanisms": {
+                    "const": "unknown"
+                  },
+                  "verified_at": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "occurrences": {
+                    "type": "integer"
+                  },
+                  "active_occurrences": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "observed",
+                  "case_version",
+                  "authorization",
+                  "mitigation",
+                  "message_impact",
+                  "actor_attribution",
+                  "other_forwarding_mechanisms",
+                  "verified_at",
+                  "occurrences",
+                  "active_occurrences"
+                ],
+                "additionalProperties": false
+              },
+              "case_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "mailbox": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "accepted_owner": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "source_key": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "event_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "collected_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "ingested_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "policy": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "source_key",
+                    "event_at",
+                    "collected_at",
+                    "ingested_at",
+                    "policy",
+                    "details"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "timeline": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "principal": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "recorded_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "kind",
+                    "principal",
+                    "at",
+                    "recorded_at",
+                    "details"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "verifications": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    },
+                    "checked_asset": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "verifier": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "absent",
+                        "present",
+                        "indeterminate",
+                        "unsupported"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "checked_asset",
+                    "verifier",
+                    "outcome",
+                    "reason",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "occurrences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "creation_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "opened_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "closed_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "creation_id",
+                    "opened_at",
+                    "closed_at"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "schema",
+              "format",
+              "facts",
+              "case_id",
+              "mailbox",
+              "destination",
+              "accepted_owner",
+              "observations",
+              "timeline",
+              "verifications",
+              "occurrences"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

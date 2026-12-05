@@ -1,0 +1,333 @@
+{
+  "accepted_owner": "00000000-0000-4000-8000-000000000012",
+  "case_id": "f15260be-e0cf-42ac-923f-44ead7f263cb",
+  "destination": "archive@outside.example",
+  "facts": {
+    "active_occurrences": 0,
+    "actor_attribution": "unknown",
+    "authorization": "owner_reports_unauthorized",
+    "case_version": 13,
+    "message_impact": "unknown",
+    "mitigation": "verified_absent_on_checked_surface",
+    "observed": "forwarder_created",
+    "occurrences": 1,
+    "other_forwarding_mechanisms": "unknown",
+    "verified_at": "2026-01-15T10:20:00.000Z"
+  },
+  "format": "technical",
+  "mailbox": "billing@example.test",
+  "observations": [
+    {
+      "collected_at": "2026-01-15T10:01:00.000Z",
+      "details": {
+        "basis": "synthetic_fixture",
+        "collected_at": "2026-01-15T10:01:00.000Z",
+        "destination": "archive@outside.example",
+        "destination_original": "archive@outside.example",
+        "event_at": "2026-01-15T10:00:00.000Z",
+        "evidence_ref": "fixture:action-log-01",
+        "result": "success",
+        "surface": "email_action_log"
+      },
+      "event_at": "2026-01-15T10:00:00.000Z",
+      "id": "c84f58e2-132e-4f27-a8e3-296057270c3d",
+      "ingested_at": "2026-01-15T10:02:00.000Z",
+      "kind": "forwarder_created",
+      "policy": "fixture-v1",
+      "source_key": "creation-001"
+    },
+    {
+      "collected_at": "2026-01-15T10:05:00.000Z",
+      "details": {
+        "assertion": "owner_reports_unauthorized",
+        "basis": "analyst_collected",
+        "evidence_ref": "fixture:owner-statement-01",
+        "statement_by": "synthetic_authorized_mailbox_owner",
+        "surface": "mailbox_owner_statement"
+      },
+      "event_at": "2026-01-15T10:05:00.000Z",
+      "id": "f4237622-aca7-487e-a66c-b40a4203a3f0",
+      "ingested_at": "2026-01-15T10:05:00.000Z",
+      "kind": "owner_statement",
+      "policy": "fixture-v1",
+      "source_key": null
+    },
+    {
+      "collected_at": "2026-01-15T10:06:00.000Z",
+      "details": {
+        "actor_attribution": "unknown",
+        "basis": "analyst_collected",
+        "evidence_ref": "fixture:access-log-01",
+        "ip": "192.0.2.8",
+        "surface": "email_access_log"
+      },
+      "event_at": "2026-01-15T09:50:00.000Z",
+      "id": "c60059df-da18-4769-a1ef-b2b851afc53c",
+      "ingested_at": "2026-01-15T10:06:00.000Z",
+      "kind": "access_log",
+      "policy": "fixture-v1",
+      "source_key": null
+    }
+  ],
+  "occurrences": [
+    {
+      "closed_at": "2026-01-15T10:20:00.000Z",
+      "creation_id": "c84f58e2-132e-4f27-a8e3-296057270c3d",
+      "id": "f8c42e38-f7f3-4e74-b0e7-3aa5504be2e9",
+      "opened_at": "2026-01-15T10:00:00.000Z"
+    }
+  ],
+  "schema": 1,
+  "timeline": [
+    {
+      "at": "2026-01-15T10:00:00.000Z",
+      "details": {
+        "evidence_ref": "fixture:action-log-01",
+        "observation": "c84f58e2-132e-4f27-a8e3-296057270c3d"
+      },
+      "kind": "forwarder_created",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:50.720Z",
+      "version": 1
+    },
+    {
+      "at": "2026-01-15T10:02:00.000Z",
+      "details": {},
+      "kind": "accept_assignment",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:51.913Z",
+      "version": 2
+    },
+    {
+      "at": "2026-01-15T10:05:00.000Z",
+      "details": {
+        "assertion": "owner_reports_unauthorized",
+        "basis": "analyst_collected",
+        "evidence_ref": "fixture:owner-statement-01",
+        "observation": "f4237622-aca7-487e-a66c-b40a4203a3f0",
+        "statement_by": "synthetic_authorized_mailbox_owner",
+        "surface": "mailbox_owner_statement"
+      },
+      "kind": "owner_statement",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:52.113Z",
+      "version": 3
+    },
+    {
+      "at": "2026-01-15T09:50:00.000Z",
+      "details": {
+        "actor_attribution": "unknown",
+        "basis": "analyst_collected",
+        "evidence_ref": "fixture:access-log-01",
+        "ip": "192.0.2.8",
+        "observation": "c60059df-da18-4769-a1ef-b2b851afc53c",
+        "surface": "email_access_log"
+      },
+      "kind": "access_log",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:52.319Z",
+      "version": 4
+    },
+    {
+      "at": "2026-01-15T10:10:00.000Z",
+      "details": {
+        "basis": "analyst_collected",
+        "evidence_ref": "fixture:reported-removal-01"
+      },
+      "kind": "record_mitigation",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:52.494Z",
+      "version": 5
+    },
+    {
+      "at": "2026-01-15T10:20:00.000Z",
+      "details": {
+        "evidence_ref": "fixture:current-config-01",
+        "outcome": "indeterminate",
+        "reason": "incomplete_collection"
+      },
+      "kind": "verification",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:52.746Z",
+      "version": 6
+    },
+    {
+      "at": "2026-01-15T10:20:00.000Z",
+      "details": {
+        "evidence_ref": "fixture:current-config-01",
+        "outcome": "indeterminate",
+        "reason": "stale_or_incomparable_time"
+      },
+      "kind": "verification",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:52.996Z",
+      "version": 7
+    },
+    {
+      "at": "2026-01-15T10:20:00.000Z",
+      "details": {
+        "outcome": "indeterminate",
+        "reason": "rule_scope_mismatch"
+      },
+      "kind": "verification",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:53.203Z",
+      "version": 8
+    },
+    {
+      "at": "2026-01-15T10:20:00.000Z",
+      "details": {
+        "evidence_ref": "fixture:current-config-01",
+        "outcome": "indeterminate",
+        "reason": "incomplete_collection"
+      },
+      "kind": "verification",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:53.428Z",
+      "version": 9
+    },
+    {
+      "at": "2026-01-15T10:20:00.000Z",
+      "details": {
+        "evidence_ref": "fixture:current-config-01",
+        "outcome": "unsupported",
+        "reason": "unsupported_surface"
+      },
+      "kind": "verification",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:53.708Z",
+      "version": 10
+    },
+    {
+      "at": "2026-01-15T10:20:00.000Z",
+      "details": {
+        "evidence_ref": "fixture:current-config-01",
+        "outcome": "absent",
+        "reason": "fresh_complete_match"
+      },
+      "kind": "verification",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:53.925Z",
+      "version": 11
+    },
+    {
+      "at": "2026-01-15T10:25:00.000Z",
+      "details": {
+        "from": "00000000-0000-4000-8000-000000000011",
+        "to": "00000000-0000-4000-8000-000000000012"
+      },
+      "kind": "offer_handoff",
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "recorded_at": "2026-12-05T06:23:54.095Z",
+      "version": 12
+    },
+    {
+      "at": "2026-01-15T10:30:00.000Z",
+      "details": {
+        "from": "00000000-0000-4000-8000-000000000011",
+        "to": "00000000-0000-4000-8000-000000000012"
+      },
+      "kind": "accept_handoff",
+      "principal": "00000000-0000-4000-8000-000000000012",
+      "recorded_at": "2026-12-05T06:23:54.447Z",
+      "version": 13
+    }
+  ],
+  "verifications": [
+    {
+      "checked_asset": "00000000-0000-4000-8000-000000000022",
+      "evidence": {
+        "basis": "analyst_collected",
+        "collected_at": "2026-01-15T10:20:00.000Z",
+        "complete": false,
+        "connection": "00000000-0000-4000-8000-000000000031",
+        "destination": "archive@outside.example",
+        "evidence_ref": "fixture:current-config-01",
+        "policy": "fixture-v1",
+        "result": "timeout",
+        "snapshot_at": "2026-01-15T10:20:00.000Z",
+        "surface": "current_forwarding_configuration"
+      },
+      "outcome": "indeterminate",
+      "reason": "incomplete_collection",
+      "verifier": "00000000-0000-4000-8000-000000000011",
+      "version": 6
+    },
+    {
+      "checked_asset": "00000000-0000-4000-8000-000000000022",
+      "evidence": {
+        "basis": "analyst_collected",
+        "collected_at": "2026-01-15T10:20:00.000Z",
+        "complete": true,
+        "connection": "00000000-0000-4000-8000-000000000031",
+        "destination": "archive@outside.example",
+        "evidence_ref": "fixture:current-config-01",
+        "policy": "fixture-v1",
+        "result": "absent",
+        "snapshot_at": "2026-01-15T09:59:00.000Z",
+        "surface": "current_forwarding_configuration"
+      },
+      "outcome": "indeterminate",
+      "reason": "stale_or_incomparable_time",
+      "verifier": "00000000-0000-4000-8000-000000000011",
+      "version": 7
+    },
+    {
+      "checked_asset": "00000000-0000-4000-8000-000000000022",
+      "evidence": {
+        "basis": "analyst_collected",
+        "collected_at": "2026-01-15T10:20:00.000Z",
+        "complete": false,
+        "connection": "00000000-0000-4000-8000-000000000031",
+        "destination": "archive@outside.example",
+        "evidence_ref": "fixture:current-config-01",
+        "policy": "fixture-v1",
+        "result": "absent",
+        "snapshot_at": "2026-01-15T10:20:00.000Z",
+        "surface": "current_forwarding_configuration"
+      },
+      "outcome": "indeterminate",
+      "reason": "incomplete_collection",
+      "verifier": "00000000-0000-4000-8000-000000000011",
+      "version": 9
+    },
+    {
+      "checked_asset": "00000000-0000-4000-8000-000000000022",
+      "evidence": {
+        "basis": "analyst_collected",
+        "collected_at": "2026-01-15T10:20:00.000Z",
+        "complete": true,
+        "connection": "00000000-0000-4000-8000-000000000031",
+        "destination": "archive@outside.example",
+        "evidence_ref": "fixture:current-config-01",
+        "policy": "fixture-v1",
+        "result": "absent",
+        "snapshot_at": "2026-01-15T10:20:00.000Z",
+        "surface": "email_action_log"
+      },
+      "outcome": "unsupported",
+      "reason": "unsupported_surface",
+      "verifier": "00000000-0000-4000-8000-000000000011",
+      "version": 10
+    },
+    {
+      "checked_asset": "00000000-0000-4000-8000-000000000022",
+      "evidence": {
+        "basis": "analyst_collected",
+        "collected_at": "2026-01-15T10:20:00.000Z",
+        "complete": true,
+        "connection": "00000000-0000-4000-8000-000000000031",
+        "destination": "archive@outside.example",
+        "evidence_ref": "fixture:current-config-01",
+        "policy": "fixture-v1",
+        "result": "absent",
+        "snapshot_at": "2026-01-15T10:20:00.000Z",
+        "surface": "current_forwarding_configuration"
+      },
+      "outcome": "absent",
+      "reason": "fresh_complete_match",
+      "verifier": "00000000-0000-4000-8000-000000000011",
+      "version": 11
+    }
+  ]
+}

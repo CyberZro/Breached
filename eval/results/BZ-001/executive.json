@@ -1,0 +1,17 @@
+{
+  "facts": {
+    "active_occurrences": 0,
+    "actor_attribution": "unknown",
+    "authorization": "owner_reports_unauthorized",
+    "case_version": 13,
+    "message_impact": "unknown",
+    "mitigation": "verified_absent_on_checked_surface",
+    "observed": "forwarder_created",
+    "occurrences": 1,
+    "other_forwarding_mechanisms": "unknown",
+    "verified_at": "2026-01-15T10:20:00.000Z"
+  },
+  "format": "executive",
+  "open_question": "Whether any messages reached the destination is unknown.",
+  "schema": 1
+}

@@ -1,6 +1,24 @@
 # Breached
 See if you have been breached and take control of your digital footprint.
 
+## CyberZro Breach Desk · Phase 1
+
+The staff desk takes a mailbox-forwarder investigation from first observation through accepted ownership, verified removal, handoff and scoped export. The public branch contains synthetic records. The complete BZ-001 run uses a real Chromium browser, the Rust API, native PostgreSQL and a separate export worker with AI disabled. [Acceptance report](docs/phase-1-report.md) · [API contract](docs/openapi.json)
+
+### Reproduce BZ-001
+
+Use an unprivileged Linux account with PostgreSQL 17 server and client tools, Chromium, Python 3.12+, OpenSSL, Rust 1.100.1, Node.js 24 and npm 11. The Rust crypto dependency also needs a native C build toolchain and CMake. The first build needs access to the locked npm and Cargo packages or populated local caches. The scenario itself uses a private Unix socket and loopback HTTP.
+
+From the repository root, adjust the two executable locations for your installation and run this command.
+
+```sh
+AI_ENABLED=false PG_BINDIR=/usr/lib/postgresql/17/bin CHROMIUM_BIN=/usr/bin/chromium python3 tools/check_phase1.py
+```
+
+The runner builds the release binaries and static site, installs the locked web dependencies, creates a throwaway database and signing key, and starts the origins and worker. Success ends with `PASS Phase 1 browser / API / PostgreSQL / worker / export gate` and exit 0. Append `--evidence-dir /tmp/bz001-evidence` to save both native browser downloads and two screenshots. For a repeat run with the same built sources and installed dependencies, append `--prepared`. The runner stops its processes and removes its databases and keys on exit. A failed database shutdown preserves its directory for inspection.
+
+The technical timeline and executive brief capture the same version of the case at handoff. The subsequent recurrence is recorded in the acceptance report. [Technical timeline](eval/results/BZ-001/technical.json) · [Executive brief](eval/results/BZ-001/executive.json) · [Desktop case](eval/results/BZ-001/case-desktop.png) · [Mobile handoff](eval/results/BZ-001/handoff-mobile.png)
+
 ## CyberZro Breach Desk · Phase 0
 
 This review branch contains the database foundation for a private staff incident desk and a synthetic mailbox-forwarder investigation named BZ-001. The executable gate exercises tenant isolation, scoped evidence reads, revocation and evidence integrity on native PostgreSQL.
@@ -23,4 +41,4 @@ For a fixture-only review, this command checks the eleven-step contract using th
 python3 tests/phase0/test_fixture.py
 ```
 
-The branch contains synthetic examples for public review. The browser and API responder journey belongs to Phase 1. Start with the [phase plan](docs/plans/phase-0.md), [local verification report](docs/phase-0-report.md) and [BZ-001 fixture](eval/fixtures/hostinger-forwarder/BZ-001.json).
+The Phase 0 gate remains available as a database regression suite. See the [phase plan](docs/plans/phase-0.md), [local verification report](docs/phase-0-report.md) and [BZ-001 fixture](eval/fixtures/hostinger-forwarder/BZ-001.json).

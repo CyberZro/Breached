@@ -1,4 +1,17 @@
-# Phase 0 decisions
+# Breach Desk decisions
+
+## Phase 1
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Serve the Next.js static export and Rust API from one authenticated loopback origin | Static pages contain the interface. Every operator-specific read goes through the scoped API. Keeping the interface and downloads on one origin lets the browser enforce the same session and CSP throughout the workflow. |
+| Carry source and evidence identity into the case | A synthetic event key is scoped by tenant and connection. A reviewed manual batch uses a UUID and record ordinal. Changed payloads become reviewable revisions. A proven later creation opens another occurrence. Timing ambiguity requests a fresh inspection. |
+| Generate each export from a versioned snapshot in PostgreSQL | Both formats share typed facts. The executive format stores only the facts it needs. A scoped worker renders the snapshot and the download reevaluates grants, requester, source rights and expiry. Physical cleanup and encrypted artifact storage belong to the operations gate. |
+| Require a fresh and complete current-configuration check | The exact mailbox and destination must match. The check must follow the relevant action or observation and fall within one hour of the evidence clock. The pilot accepts millisecond precision or coarser instants. Changing the horizon requires reviewing source collection semantics. |
+| Keep the test issuer and simulated evidence clock in a distinct executable | The release binary validates a pinned Cloudflare team issuer. The local browser gateway exercises signed sessions and native downloads. Token, grant and lease checks use real time. |
+| Preserve historical cases with an unproven rule identity | The migration leaves old cases and linked evidence readable. Their mutation and export controls remain disabled until a source and rule can be established. |
+
+## Phase 0
 
 | Decision | Reason and cost |
 | --- | --- |

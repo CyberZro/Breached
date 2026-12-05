@@ -1,4 +1,18 @@
-# Phase 0 threat model
+# Breach Desk threat model
+
+## Phase 1 runtime boundaries
+
+The API and worker require `AI_ENABLED=false`, separate unprivileged PostgreSQL logins and a local Unix socket. The API binds to loopback and validates the Access assertion on both static routes and API calls. A single trusted RSA key, team issuer and application audience are configured at process start. The preprovisioned principal and membership must still be active on each request. Writes check the browser's exact origin. Data responses are private and uncached and the static build supplies script hashes for the CSP.
+
+PostgreSQL enforces grants on individual assets and actions. The API receives narrowly scoped case mutations, and the worker receives status and artifact updates on authorized jobs. Source policies separately gate intake, current-configuration checks and export. A check about another mailbox requires authority on that mailbox as well. A rejected comparison can leave a reason in the case history while its detailed evidence remains restricted.
+
+Requests bind the current operator inside a short transaction. Case views and export capture use one consistent read snapshot. New worker and download requests reevaluate the operator, grant, source and expiry. A metadata-only dispatcher leases work for 30 seconds, fences updates by generation and moves exhausted work to review after four attempts. The download lifetime is 30 minutes. Revocation blocks subsequent retrieval. A recipient may already hold a downloaded copy.
+
+The test gateway exists only in the local acceptance harness. It strips caller-supplied assertion headers and forwards the signed test session for navigations, API requests and native downloads. Only the explicit test origin accepts that issuer and a fixture evidence clock. The release binary rejected the same signed test session. Keep runtime credentials and privileged migration access separate. With direct control of an API database credential a caller can supply the transaction identity settings.
+
+Phase 1 exercises this boundary on synthetic data. Production key rotation, tunnel and ingress policy, retention and physical removal of expired artifacts, encrypted storage and a measured restoration remain open. [Phase 1 verification](docs/phase-1-report.md) · [Release gates](docs/UNVERIFIED.md)
+
+## Phase 0 foundation
 
 The protected assets are case metadata, source observations, evidence links and delegation records. Trust crosses from a named operator to a future HTTP service, from that service to the database, and from an evidence source to an analyst. The executable foundation covers the database boundary.
 

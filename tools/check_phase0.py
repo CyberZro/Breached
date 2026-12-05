@@ -1,5 +1,6 @@
 """Run the Phase 0 gate using a new local PostgreSQL cluster and synthetic data."""
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -139,7 +140,7 @@ def check_authority_changes(db):
         print(f"PASS {label} on subsequent API and worker requests")
 
 
-def check_database(db, fixture):
+def foundation(db):
     db.query(file=ROOT / "db/bootstrap.sql", db="postgres")
     db.query("CREATE DATABASE phase0 OWNER bz_migrator", db="postgres")
     db.query("""
@@ -152,6 +153,10 @@ def check_database(db, fixture):
     """)
     db.query("SET ROLE bz_migrator", file=ROOT / "db/migrations/0001_foundation.sql", user="gate_migration")
     print("PASS migration on clean native database as non-superuser owner")
+
+
+def check_database(db, fixture):
+    foundation(db)
     db.query(file=TESTS / "seed.sql", variables={"fixture": json.dumps(fixture, separators=(",", ":"))})
     for login, role in LOGINS.items():
         print(f"Database login {login}")
@@ -164,13 +169,8 @@ def check_database(db, fixture):
     check_authority_changes(db)
 
 
-def main():
-    if os.geteuid() == 0:
-        raise RuntimeError("Run as an unprivileged OS user. initdb cannot run as root.")
-    print(f"Python {sys.version.split()[0]}", flush=True)
-    subprocess.run([sys.executable, TESTS / "test_fixture.py"], check=True)
-    fixture = json.loads(FIXTURE.read_text())
-    binaries = bindir()
+@contextmanager
+def private_cluster(binaries, fixture):
     base = Path(tempfile.mkdtemp(prefix="bz-phase0-", dir="/tmp"))
     socket = base / "socket"
     data = base / "data"
@@ -188,7 +188,7 @@ def main():
                 any(path.stat().st_mode & 0o077 for path in (base, socket, socket / ".s.PGSQL.55432"))):
             raise RuntimeError("test server is outside its private socket boundary")
         print("PASS private Unix socket, TCP disabled")
-        check_database(db, fixture)
+        yield db
     finally:
         # If shutdown fails, preserve data and the log; never remove a live server directory.
         if (data / "postmaster.pid").exists():
@@ -198,6 +198,17 @@ def main():
                 print(f"Cluster cleanup needs review at {base}", file=sys.stderr)
                 raise
         shutil.rmtree(base)
+
+
+def main():
+    if os.geteuid() == 0:
+        raise RuntimeError("Run as an unprivileged OS user. initdb cannot run as root.")
+    print(f"Python {sys.version.split()[0]}", flush=True)
+    subprocess.run([sys.executable, TESTS / "test_fixture.py"], check=True)
+    fixture = json.loads(FIXTURE.read_text())
+    binaries = bindir()
+    with private_cluster(binaries, fixture) as db:
+        check_database(db, fixture)
     print("PASS Phase 0 local gate")
 
 
