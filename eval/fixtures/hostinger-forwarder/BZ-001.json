@@ -1,0 +1,434 @@
+{
+  "id": "BZ-001",
+  "version": 1,
+  "synthetic": true,
+  "ai_enabled": false,
+  "external_delivery": false,
+  "ids": {
+    "org_a": "00000000-0000-4000-8000-000000000001",
+    "org_b": "00000000-0000-4000-8000-000000000002",
+    "responder_a": "00000000-0000-4000-8000-000000000011",
+    "responder_b": "00000000-0000-4000-8000-000000000012",
+    "control_responder": "00000000-0000-4000-8000-000000000013",
+    "founder_a": "00000000-0000-4000-8000-000000000014",
+    "founder_b": "00000000-0000-4000-8000-000000000015",
+    "domain_a": "00000000-0000-4000-8000-000000000021",
+    "mailbox_a": "00000000-0000-4000-8000-000000000022",
+    "restricted_a": "00000000-0000-4000-8000-000000000023",
+    "domain_b": "00000000-0000-4000-8000-000000000024",
+    "mailbox_b": "00000000-0000-4000-8000-000000000025",
+    "comparison_a": "00000000-0000-4000-8000-000000000026",
+    "connection_a": "00000000-0000-4000-8000-000000000031",
+    "connection_b": "00000000-0000-4000-8000-000000000032",
+    "case_a": "00000000-0000-4000-8000-000000000041",
+    "restricted_case": "00000000-0000-4000-8000-000000000042",
+    "case_b": "00000000-0000-4000-8000-000000000043",
+    "observation_a": "00000000-0000-4000-8000-000000000051",
+    "restricted_observation": "00000000-0000-4000-8000-000000000052",
+    "observation_b": "00000000-0000-4000-8000-000000000053"
+  },
+  "organizations": [
+    "org_a",
+    "org_b"
+  ],
+  "principals": [
+    {
+      "ref": "founder_a",
+      "organization": "org_a",
+      "name": "Grantor A (synthetic)"
+    },
+    {
+      "ref": "founder_b",
+      "organization": "org_b",
+      "name": "Grantor B (synthetic)"
+    },
+    {
+      "ref": "responder_a",
+      "organization": "org_a",
+      "name": "Avery (synthetic)"
+    },
+    {
+      "ref": "responder_b",
+      "organization": "org_a",
+      "name": "Blair (synthetic)"
+    },
+    {
+      "ref": "control_responder",
+      "organization": "org_b",
+      "name": "Casey (synthetic)"
+    }
+  ],
+  "assets": [
+    {
+      "ref": "comparison_a",
+      "organization": "org_a",
+      "kind": "mailbox",
+      "value": "support@example.test"
+    },
+    {
+      "ref": "domain_a",
+      "organization": "org_a",
+      "kind": "domain",
+      "value": "example.test"
+    },
+    {
+      "ref": "mailbox_a",
+      "organization": "org_a",
+      "kind": "mailbox",
+      "value": "billing@example.test"
+    },
+    {
+      "ref": "restricted_a",
+      "organization": "org_a",
+      "kind": "mailbox",
+      "value": "legal@example.test"
+    },
+    {
+      "ref": "domain_b",
+      "organization": "org_b",
+      "kind": "domain",
+      "value": "control.example.test"
+    },
+    {
+      "ref": "mailbox_b",
+      "organization": "org_b",
+      "kind": "mailbox",
+      "value": "billing@control.example.test"
+    }
+  ],
+  "grants": [
+    {
+      "principal": "responder_a",
+      "asset": "comparison_a",
+      "actions": ["view_evidence", "act_on_case"]
+    },
+    {
+      "principal": "responder_a",
+      "asset": "mailbox_a",
+      "actions": [
+        "read_case",
+        "view_evidence",
+        "act_on_case",
+        "export_case"
+      ]
+    },
+    {
+      "principal": "responder_b",
+      "asset": "mailbox_a",
+      "actions": [
+        "read_case",
+        "view_evidence",
+        "act_on_case"
+      ]
+    },
+    {
+      "principal": "responder_b",
+      "asset": "restricted_a",
+      "actions": [
+        "read_case"
+      ]
+    },
+    {
+      "principal": "control_responder",
+      "asset": "mailbox_b",
+      "actions": [
+        "read_case",
+        "view_evidence"
+      ]
+    }
+  ],
+  "source": {
+    "family": "synthetic_hostinger",
+    "surface": "email_action_log",
+    "connection": "connection_a",
+    "authority": "synthetic_scope_attestation",
+    "event_identity": [
+      "organization",
+      "connection",
+      "synthetic_event_key"
+    ],
+    "key_origin": "fixture_only",
+    "live_provider": false
+  },
+  "steps": [
+    {
+      "number": 1,
+      "name": "scope",
+      "input": {
+        "organizations": [
+          "org_a",
+          "org_b"
+        ],
+        "verified_domain": "domain_a",
+        "explicit_mailbox_scope": "mailbox_a",
+        "responders": [
+          "responder_a",
+          "responder_b"
+        ]
+      },
+      "expect": {
+        "other_tenant_rows": 0,
+        "other_tenant_counts": 0,
+        "foreign_totals": "omitted",
+        "guessed_foreign_export": "unavailable"
+      }
+    },
+    {
+      "number": 2,
+      "name": "intake",
+      "input": {
+        "event_key": "creation-001",
+        "surface": "email_action_log",
+        "asset": "mailbox_a",
+        "mailbox": "billing@example.test",
+        "destination": "archive@outside.example",
+        "event_at": "2026-01-15T10:00:00.000Z",
+        "observed_at": "2026-01-15T10:01:00.000Z",
+        "ingested_at": "2026-01-15T10:02:00.000Z",
+        "result": "success",
+        "evidence_ref": "fixture:action-log-01"
+      },
+      "expect": {
+        "observations": 1,
+        "occurrences": 1,
+        "cases": 1,
+        "observation": "forwarder_created",
+        "authorization": "unknown",
+        "message_impact": "unknown",
+        "accepted_owner": null
+      }
+    },
+    {
+      "number": 3,
+      "name": "replay",
+      "input": {
+        "repeat_step": 2,
+        "same_payload": true
+      },
+      "expect": {
+        "observations": 1,
+        "occurrences": 1,
+        "cases": 1,
+        "business_events_added": 0,
+        "priority_change": false,
+        "jobs_added": 0
+      }
+    },
+    {
+      "number": 4,
+      "name": "investigate",
+      "input": {
+        "accept": "responder_a",
+        "owner_statement": {
+          "asset": "mailbox_a",
+          "recorded_by": "responder_a",
+          "statement_by": "synthetic_authorized_mailbox_owner",
+          "basis": "analyst_collected",
+          "assertion": "owner_reports_unauthorized",
+          "collected_at": "2026-01-15T10:05:00.000Z",
+          "evidence_ref": "fixture:owner-statement-01"
+        },
+        "access_log": {
+          "asset": "mailbox_a",
+          "surface": "email_access_log",
+          "event_at": "2026-01-15T09:50:00.000Z",
+          "collected_at": "2026-01-15T10:06:00.000Z",
+          "ip": "192.0.2.8",
+          "evidence_ref": "fixture:access-log-01"
+        }
+      },
+      "expect": {
+        "accepted_owner": "responder_a",
+        "authorization_basis": "owner_statement",
+        "actor_attribution": "unknown",
+        "message_impact": "unknown"
+      }
+    },
+    {
+      "number": 5,
+      "name": "record_removal",
+      "input": {
+        "actor": "responder_a",
+        "asset": "mailbox_a",
+        "destination": "archive@outside.example",
+        "action_at": "2026-01-15T10:10:00.000Z",
+        "evidence_ref": "fixture:reported-removal-01"
+      },
+      "expect": {
+        "mitigation": "reported_pending_verification",
+        "message_impact": "unknown"
+      }
+    },
+    {
+      "number": 6,
+      "name": "reject_weak_proof",
+      "input": {
+        "base_check_from_step": 7,
+        "variants": [
+          {
+            "name": "timeout",
+            "override": {
+              "result": "timeout",
+              "complete": false
+            },
+            "outcome": "indeterminate"
+          },
+          {
+            "name": "stale",
+            "override": {
+              "snapshot_at": "2026-01-15T09:59:00.000Z"
+            },
+            "outcome": "indeterminate"
+          },
+          {
+            "name": "wrong_mailbox",
+            "override": {
+              "mailbox": "comparison_a",
+              "rule": {
+                "mailbox": "support@example.test",
+                "destination": "archive@outside.example"
+              }
+            },
+            "outcome": "indeterminate"
+          },
+          {
+            "name": "partial",
+            "override": {
+              "complete": false
+            },
+            "outcome": "indeterminate"
+          },
+          {
+            "name": "out_of_scope",
+            "override": {
+              "authorized": false
+            },
+            "outcome": "permission_denied"
+          },
+          {
+            "name": "wrong_surface",
+            "override": {
+              "surface": "email_action_log"
+            },
+            "outcome": "unsupported"
+          }
+        ]
+      },
+      "expect": {
+        "mitigation": "reported_pending_verification",
+        "verified_absences": 0
+      }
+    },
+    {
+      "number": 7,
+      "name": "verify_removal",
+      "input": {
+        "surface": "current_forwarding_configuration",
+        "mailbox": "mailbox_a",
+        "observer": "responder_a",
+        "basis": "analyst_collected",
+        "collected_at": "2026-01-15T10:20:00.000Z",
+        "snapshot_at": "2026-01-15T10:20:00.000Z",
+        "complete": true,
+        "authorized": true,
+        "result": "absent",
+        "rule": {
+          "mailbox": "billing@example.test",
+          "destination": "archive@outside.example"
+        },
+        "evidence_ref": "fixture:current-config-01"
+      },
+      "expect": {
+        "mitigation": "verified_absent_on_checked_surface",
+        "closed_occurrences": 1,
+        "active_occurrences": 0,
+        "message_impact": "unknown",
+        "other_forwarding_mechanisms": "unknown",
+        "verifier": "responder_a"
+      }
+    },
+    {
+      "number": 8,
+      "name": "handoff",
+      "input": {
+        "from": "responder_a",
+        "to": "responder_b",
+        "offered_at": "2026-01-15T10:25:00.000Z",
+        "accepted_at": "2026-01-15T10:30:00.000Z"
+      },
+      "expect": {
+        "owner_after_offer": "responder_a",
+        "owner_after_acceptance": "responder_b",
+        "open_question": "message_impact",
+        "mitigation": "verified_absent_on_checked_surface"
+      }
+    },
+    {
+      "number": 9,
+      "name": "export",
+      "input": {
+        "requested_by": "responder_a",
+        "technical": "scoped_timeline",
+        "executive": "redacted_brief",
+        "revoke_after_issue": "export_case"
+      },
+      "expect": {
+        "facts_agree": true,
+        "executive_masks": [
+          "mailbox",
+          "destination",
+          "login_ip"
+        ],
+        "message_impact": "unknown",
+        "issued_download_after_revocation": "denied"
+      }
+    },
+    {
+      "number": 10,
+      "name": "recurrence",
+      "input": {
+        "late_delivery": {
+          "repeat_step": 2,
+          "delivery_at": "2026-01-15T10:40:00.000Z"
+        },
+        "new_creation": {
+          "event_key": "creation-002",
+          "asset": "mailbox_a",
+          "destination": "archive@outside.example",
+          "event_at": "2026-01-15T10:45:00.000Z",
+          "observed_at": "2026-01-15T10:46:00.000Z",
+          "evidence_ref": "fixture:action-log-02"
+        }
+      },
+      "expect": {
+        "late_replay_business_events": 0,
+        "case_state": "triage",
+        "total_occurrences": 2,
+        "closed_occurrences": 1,
+        "active_occurrences": 1,
+        "ambiguous_ordering": "request_fresh_configuration",
+        "message_impact": "unknown"
+      }
+    },
+    {
+      "number": 11,
+      "name": "isolation",
+      "input": {
+        "tenant": "org_b",
+        "connection": "connection_b",
+        "event_key": "creation-001",
+        "asset": "mailbox_b",
+        "link_attempt": {
+          "organization": "org_a",
+          "case": "case_a",
+          "observation": "observation_b"
+        }
+      },
+      "expect": {
+        "tenant_b_accepts_key": true,
+        "tenant_a_count_change": 0,
+        "cross_tenant_link_sqlstate": "23503"
+      }
+    }
+  ]
+}
