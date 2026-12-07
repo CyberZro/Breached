@@ -1,6 +1,6 @@
 # Breached consumer portal
 
-The consumer portal puts three actions first. Visitors can check known exposure, prepare a personal-data deletion request, and follow recovery steps for the kind of data involved. Its static site lives in `consumer/` and is intended for a separate origin from the authenticated staff desk.
+The consumer portal puts three actions first. Visitors can check known exposure, prepare a personal-data deletion request, and follow recovery steps for the kind of data involved. Its static site lives in `consumer/` and runs on a separate origin from the authenticated staff desk.
 
 | Visitor goal | Available in this release |
 | --- | --- |
@@ -38,7 +38,7 @@ npm --prefix web ci --no-audit --no-fund
 node tools/check_consumer.mjs
 ```
 
-**Technical review.** Chromium checked known matches, padded decoys, malformed or duplicate entries, empty data, unavailable results and the official email handoff using fixture responses. A separate HTTPS request using a fixed synthetic prefix confirmed the external Pwned Passwords endpoint supports CORS, padding and the expected format. Cloud Chromium could not establish a trusted connection through the workspace proxy, so a live browser check on the deployment remains open.
+**Technical review.** Chromium checked known matches, padded decoys, malformed or duplicate entries, empty data, unavailable results and the official email handoff using fixture responses. A separate live preflight and synthetic prefix lookup confirmed that Pwned Passwords accepts requests from the published portal with padding and returns the expected range format.
 
 **Adversarial review.** The browser test inspected the request URL, headers and body, verified the password input clears, checked browser storage, and confirmed that deletion and guidance actions made no outbound requests. A request containing HTML stays inert in the editable text draft. URL queries and fragments fail validation.
 
@@ -46,7 +46,9 @@ node tools/check_consumer.mjs
 
 ## Live release
 
-Publish the contents of `consumer/` on a separate HTTPS origin. Serve the HTML, CSS, JavaScript, the two WebP files under `art/`, and the WOFF2 font with its license under `type/`. Use `text/javascript` for the module, `image/webp` for the artwork and `font/woff2` for the font. Set the following response headers. The HTML also carries a CSP and referrer policy for local review.
+Cloudflare Workers Static Assets serves the seven files from `consumer/` at the custom domain attached to the `breached-cyberzro` Worker. The initial deployment was uploaded directly from commit `3ed4e3e`. To release a later change, deploy the updated asset set and preserve the header rules. [Live portal](https://breached.cyberzro.com/)
+
+The production module uses `text/javascript`, the artwork uses `image/webp` and the font uses `font/woff2`. The asset configuration applies these response headers to `/*`. The HTML also carries a CSP and referrer policy for local review.
 
 ```text
 Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.pwnedpasswords.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'
@@ -55,4 +57,6 @@ X-Content-Type-Options: nosniff
 Permissions-Policy: camera=(), microphone=(), geolocation=()
 ```
 
-Run the browser checks against the chosen deployment before publishing its link. Live deployment is separate from the staff desk’s staging gate. In-app personal breach results would also require an approved provider integration and verified ownership of the submitted identifier. Managed deletion delivery would require verified destinations and separate authorization to send personal information.
+For `/` and `/index.html`, the release also sets `Cache-Control: public, max-age=0, must-revalidate, no-transform` to prevent Cloudflare from injecting its analytics script into the page. [Cloudflare Web Analytics setup](https://developers.cloudflare.com/web-analytics/get-started/#sites-proxied-through-cloudflare)
+
+On December 7, 2026, public DNS resolved the hostname over IPv4 and IPv6. All seven public assets matched the local release byte for byte over HTTPS. Fresh Chromium sessions at 390px and 1440px received the original HTML, loaded the artwork, opened the guides and downloaded a synthetic deletion request. A deliberate synthetic password check returned a valid result from the live provider. In-app personal breach results would also require an approved provider integration and verified ownership of the submitted identifier. Managed deletion delivery would require verified destinations and separate authorization to send personal information.
