@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "build:consumer": "node tools/build_consumer.mjs",
-    "deploy:consumer": "cf deploy .consumer-release --no-provision"
+    "deploy:consumer": "cf deploy --prebuilt --no-provision"
   },
   "devDependencies": {
+    "@cloudflare/build-output-utils": "1.0.0-rc.9",
     "@sparticuz/chromium": "158.0.1",
     "cf": "1.0.0-rc.8",
     "playwright-core": "1.65.2"

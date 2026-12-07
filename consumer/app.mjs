@@ -1,4 +1,4 @@
-const rangeApi = "https://api.pwnedpasswords.com/range/";
+const rangeApi = "/api/password-range/";
 const maxRangeBytes = 256_000;
 
 const passwordForm = document.querySelector("#password-form");
@@ -23,6 +23,261 @@ function status(element, message = "", tone = "") {
   element.textContent = message;
   element.dataset.tone = tone;
 }
+
+const startForm = document.querySelector("#lookup-start");
+const verifyForm = document.querySelector("#lookup-verify");
+const emailInput = document.querySelector("#lookup-email");
+const codeInput = document.querySelector("#lookup-code");
+const lookupStatus = document.querySelector("#lookup-status");
+const exampleButton = document.querySelector("#lookup-example");
+const resultSection = document.querySelector("#lookup-results");
+const resultHeading = document.querySelector("#lookup-heading");
+const resultSummary = document.querySelector("#lookup-summary");
+const resultList = document.querySelector("#lookup-list");
+const resultFields = document.querySelector("#lookup-fields");
+const lookupCredit = document.querySelector("#lookup-credit");
+const unavailableMessage = "Personal email checks are currently unavailable.";
+let lookupEnabled = false;
+let lookupStep = "loading";
+let pendingLookup = null;
+
+function renderLookupControls() {
+  for (const [form, step] of [
+    [startForm, "email"],
+    [verifyForm, "code"],
+  ]) {
+    const visible = lookupEnabled && lookupStep === step;
+    form.hidden = !visible;
+    for (const control of form.elements)
+      control.disabled = !visible || Boolean(pendingLookup);
+  }
+  exampleButton.hidden = !["email", "unavailable"].includes(lookupStep);
+  exampleButton.disabled = Boolean(pendingLookup);
+  resultSection.hidden = lookupStep !== "results";
+}
+
+function resetLookup() {
+  emailInput.value = "";
+  codeInput.value = "";
+  resultList.replaceChildren();
+  resultFields.textContent = "";
+  resultFields.hidden = true;
+  startForm.before(lookupCredit);
+  resultHeading.textContent = "";
+  resultSummary.textContent = "";
+  lookupStep = lookupEnabled ? "email" : "unavailable";
+  status(lookupStatus, lookupEnabled ? "" : unavailableMessage);
+  renderLookupControls();
+}
+
+async function lookupRequest(path, payload, onResponse, onFailure) {
+  if (pendingLookup) return;
+  const request = new AbortController();
+  pendingLookup = request;
+  renderLookupControls();
+  const timeout = setTimeout(() => request.abort(), 18000);
+  try {
+    const response = await fetch("/api/lookup/" + path, {
+      method: payload ? "POST" : "GET",
+      credentials: payload ? "same-origin" : "omit",
+      headers: payload ? { "Content-Type": "application/json" } : {},
+      body: payload ? JSON.stringify(payload) : undefined,
+      cache: "no-store",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+      signal: request.signal,
+    });
+    if (!response.ok) {
+      const error = new Error("lookup unavailable");
+      error.status = response.status;
+      if (response.status === 429) {
+        const detail = await response.json().catch(() => null);
+        error.retryCode = detail?.retryCode === true;
+      }
+      throw error;
+    }
+    const data = await response.json();
+    if (pendingLookup === request) onResponse(data, response.status);
+  } catch (error) {
+    if (pendingLookup === request) onFailure(error.status, error.retryCode);
+  } finally {
+    clearTimeout(timeout);
+    if (pendingLookup === request) {
+      pendingLookup = null;
+      renderLookupControls();
+    }
+  }
+}
+
+function openLookup() {
+  lookupEnabled = false;
+  if (window.top !== window.self || !globalThis.isSecureContext) {
+    resetLookup();
+    status(
+      lookupStatus,
+      "Open Breached directly over HTTPS to check an email address.",
+      "warning",
+    );
+    return;
+  }
+  lookupStep = "loading";
+  status(lookupStatus, "Checking email lookup availability…");
+  return lookupRequest(
+    "status",
+    null,
+    (data) => {
+      lookupEnabled = data.enabled === true;
+      resetLookup();
+    },
+    () => resetLookup(),
+  );
+}
+
+function displayMatches(data, example) {
+  if (!Array.isArray(data?.breaches) || (example && data.example !== true)) {
+    throw new Error("Invalid lookup response");
+  }
+  const fields = data.exposedFields ?? [];
+  if (
+    !Array.isArray(fields) ||
+    !fields.every((field) => typeof field === "string")
+  ) {
+    throw new Error("Invalid exposure categories");
+  }
+  const items = document.createDocumentFragment();
+  for (const source of data.breaches) {
+    if (!source || typeof source.name !== "string" || !source.name.trim()) {
+      throw new Error("Invalid breach source");
+    }
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = source.name;
+    item.append(title);
+    if (
+      typeof source.date === "string" &&
+      /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-\d{2})?)?$/.test(source.date)
+    ) {
+      const date = document.createElement("time");
+      date.dateTime = source.date;
+      date.textContent = "Source date " + source.date;
+      item.append(date);
+    }
+    items.append(item);
+  }
+  resultList.replaceChildren(items);
+  resultSummary.before(lookupCredit);
+  const categories = [
+    ...new Set(fields.map((name) => name.trim()).filter(Boolean)),
+  ];
+  resultFields.hidden = !categories.length || !data.breaches.length;
+  resultFields.textContent = resultFields.hidden
+    ? ""
+    : "Data types reported across these sources: " + categories.join(" · ");
+  resultHeading.textContent = example
+    ? "Example breach results"
+    : "Your breach results";
+  const count = data.breaches.length;
+  const matches =
+    count === 1 ? "1 known breach source" : count + " known breach sources";
+  resultSummary.textContent = example
+    ? "Fictional example. These records illustrate what an email report can show."
+    : count
+      ? matches + " found for this verified email address."
+      : "No known breaches were returned for this address. Other or unreported breaches may still contain your information.";
+  status(lookupStatus);
+  lookupStep = "results";
+  renderLookupControls();
+  resultHeading.focus();
+}
+
+startForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!lookupEnabled || lookupStep !== "email" || pendingLookup) return;
+  const email = emailInput.value.trim();
+  emailInput.value = "";
+  status(lookupStatus, "Requesting a verification code…");
+  await lookupRequest(
+    "start",
+    { email },
+    (data, code) => {
+      if (code !== 202 || data?.ok !== true)
+        throw new Error("Invalid verification response");
+      lookupStep = "code";
+      status(lookupStatus, "Check your inbox for the verification code.");
+    },
+    (code) => {
+      const message =
+        code === 429
+          ? "Too many code requests. Try again later."
+          : code === 400
+            ? "Enter a valid email address and try again."
+            : "Email verification is unavailable. Try again later.";
+      status(lookupStatus, message, "warning");
+    },
+  );
+  if (lookupStep === "code") codeInput.focus();
+});
+
+verifyForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!lookupEnabled || lookupStep !== "code" || pendingLookup) return;
+  const code = codeInput.value.trim();
+  codeInput.value = "";
+  status(lookupStatus, "Checking your verified address…");
+  await lookupRequest(
+    "verify",
+    { code },
+    (data) => displayMatches(data, false),
+    (statusCode, retryCode) => {
+      const invalid = statusCode === 400;
+      if (!invalid && !retryCode) lookupStep = "email";
+      const message = retryCode
+        ? "Please wait a moment, then re-enter the same verification code."
+        : invalid
+          ? "That code did not verify. Try again or start over to request a new code."
+          : statusCode === 429
+            ? "Too many requests. Start a new check later."
+            : "The lookup is unavailable. Start a new check to request another code.";
+      status(lookupStatus, message, "warning");
+    },
+  );
+  if (lookupStep === "code") codeInput.focus();
+});
+
+document.querySelector("#lookup-reset").addEventListener("click", () => {
+  resetLookup();
+  emailInput.focus();
+});
+document.querySelector("#lookup-clear").addEventListener("click", () => {
+  resetLookup();
+  (lookupEnabled ? emailInput : exampleButton).focus();
+});
+exampleButton.addEventListener("click", () => {
+  if (pendingLookup) return;
+  emailInput.value = "";
+  status(lookupStatus, "Loading example…");
+  lookupRequest(
+    "example",
+    null,
+    (data) => displayMatches(data, true),
+    () =>
+      status(
+        lookupStatus,
+        "The example could not be loaded. Try again.",
+        "warning",
+      ),
+  );
+});
+window.addEventListener("pagehide", () => {
+  pendingLookup?.abort();
+  pendingLookup = null;
+  lookupEnabled = false;
+  resetLookup();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) openLookup();
+});
+openLookup();
 
 async function passwordHash(value) {
   const bytes = new TextEncoder().encode(value);

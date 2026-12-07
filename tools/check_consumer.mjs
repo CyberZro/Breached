@@ -39,7 +39,7 @@ for (const line of (await readFile(join(siteDir, "_headers"), "utf8")).split(
 const globalHeaders = releaseHeaders.get("/*");
 assert.equal(
   globalHeaders?.["content-security-policy"],
-  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.pwnedpasswords.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
 );
 assert.equal(globalHeaders["referrer-policy"], "no-referrer");
 assert.equal(globalHeaders["x-content-type-options"], "nosniff");
@@ -82,53 +82,124 @@ const digest = createHash("sha1").update(synthetic).digest("hex").toUpperCase();
 const prefix = digest.slice(0, 5);
 const suffix = digest.slice(5);
 const other = suffix === "A".repeat(35) ? "B".repeat(35) : "A".repeat(35);
-const providerRequests = [];
+const rangeRequests = [];
+const testEmail = "consumer-fixture@example.test";
+const testCode = "642705";
+const testBreach = {
+  name: 'Fixture service <img src="lookup-canary">',
+  date: "2019-05",
+  classes: [],
+};
+const otherBreach = { name: "Another fixture source", date: "", classes: [] };
+const demoBreach = {
+  name: "Synthetic example service",
+  date: "2020-09",
+  classes: [],
+};
 const unexpected = [];
 const evidence = process.env.CONSUMER_EVIDENCE_DIR;
 let variant = "match";
 
-async function open(width, options = {}, hash = "") {
+async function open(width, options = {}, hash = "", enabled = true) {
   const context = await browser.newContext({
     viewport: { width, height: 950 },
     acceptDownloads: true,
     permissions: ["clipboard-read", "clipboard-write"],
     ...options,
   });
+  const lookup = { enabled, verify: "match", requests: [] };
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin === base) return route.continue();
-    if (url.origin !== "https://api.pwnedpasswords.com") {
+    if (url.origin !== base) {
       unexpected.push(url.origin);
       return route.abort();
     }
-    providerRequests.push({
-      url: request.url(),
+    const requestedUrl = decodeURIComponent(url.href);
+    if (
+      (url.pathname.startsWith("/api/") && url.search) ||
+      requestedUrl.includes(testEmail) ||
+      requestedUrl.includes(testCode)
+    ) {
+      unexpected.push("data in request URL");
+      return route.abort();
+    }
+    if (!url.pathname.startsWith("/api/")) return route.continue();
+    const record = {
+      path: url.pathname,
       method: request.method(),
       headers: await request.allHeaders(),
       body: request.postData(),
-    });
-    let body;
-    if (variant === "match") body = suffix + ":7\r\n" + other + ":0\r\n";
-    if (variant === "padded") body = suffix + ":0\r\n" + other + ":7";
-    if (variant === "malformed") body = other + ":9\ninvalid range row";
-    if (variant === "duplicate") body = other + ":9\n" + other + ":0";
-    if (variant === "empty") body = suffix + ":0";
-    return route.fulfill({
-      status: variant === "failure" ? 429 : 200,
-      headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers": "Add-Padding",
-        "Content-Type": "text/plain",
-      },
-      body: body ?? "unavailable",
-    });
+    };
+    if (url.pathname.startsWith("/api/password-range/")) {
+      rangeRequests.push(record);
+      let body;
+      if (variant === "match") body = suffix + ":7\r\n" + other + ":0\r\n";
+      if (variant === "padded") body = suffix + ":0\r\n" + other + ":7";
+      if (variant === "malformed") body = other + ":9\ninvalid range row";
+      if (variant === "duplicate") body = other + ":9\n" + other + ":0";
+      if (variant === "empty") body = suffix + ":0";
+      return route.fulfill({
+        status: variant === "failure" ? 429 : 200,
+        contentType: "text/plain",
+        body: body ?? "unavailable",
+      });
+    }
+    lookup.requests.push(record);
+    if (url.pathname === "/api/lookup/status" && record.method === "GET")
+      return route.fulfill({ json: { enabled: lookup.enabled } });
+    if (url.pathname === "/api/lookup/example" && record.method === "GET")
+      return route.fulfill({
+        json: {
+          example: true,
+          breaches: [demoBreach],
+          exposedFields: ["Email addresses"],
+        },
+      });
+    if (
+      lookup.enabled &&
+      url.pathname === "/api/lookup/start" &&
+      record.method === "POST"
+    )
+      return route.fulfill({
+        status: 202,
+        headers: {
+          "Set-Cookie":
+            "__Host-lookupFixture=browser-proof; Path=/; Secure; HttpOnly; SameSite=Strict",
+        },
+        json: { ok: true },
+      });
+    if (
+      lookup.enabled &&
+      url.pathname === "/api/lookup/verify" &&
+      record.method === "POST"
+    ) {
+      if (lookup.verify === "expired")
+        return route.fulfill({ status: 400, json: { error: "invalid_code" } });
+      if (lookup.verify === "unavailable")
+        return route.fulfill({ status: 503, json: { error: "unavailable" } });
+      return route.fulfill({
+        json:
+          lookup.verify === "none"
+            ? { breaches: [], exposedFields: [] }
+            : {
+                breaches: [testBreach, otherBreach],
+                exposedFields: ["Email addresses", "Usernames"],
+              },
+      });
+    }
+    unexpected.push("unexpected API method or path");
+    return route.abort();
   });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error));
   page.on("response", (response) => {
-    if (response.url().startsWith(base + "/") && !response.ok()) {
+    if (
+      response.url().startsWith(base + "/") &&
+      !new URL(response.url()).pathname.startsWith("/api/") &&
+      !response.ok()
+    ) {
       errors.push(
         "Local asset returned " + response.status() + ": " + response.url(),
       );
@@ -169,7 +240,7 @@ async function open(width, options = {}, hash = "") {
     ),
     "self-hosted display font was not loaded",
   );
-  return { page, context, errors };
+  return { page, context, errors, lookup };
 }
 
 async function textHas(page, selector, text) {
@@ -249,7 +320,7 @@ async function checkExplorer(page) {
       (el) => el.open && el.querySelector("summary") === document.activeElement,
     ),
   );
-  assert.equal(providerRequests.length, 0);
+  assert.equal(rangeRequests.length, 0);
   console.log(
     "PASS exposure selector follows native keyboard navigation and focuses the selected recovery guide",
   );
@@ -310,23 +381,170 @@ async function checkRecovery(page) {
   await identity.getByRole("checkbox").first().waitFor();
   assert.equal(await progress.textContent(), "0 of 3 steps done");
   assert.equal(await first.isChecked(), false);
-  assert.equal(providerRequests.length, 0);
+  assert.equal(rangeRequests.length, 0);
   console.log(
     "PASS recovery steps support keyboard and label selection, independent progress, deep links and reset on reload",
   );
 }
 
+async function checkEmailLookup() {
+  const disabled = await open(390, {}, "#check", false);
+  const demo = disabled.page;
+  await textHas(
+    demo,
+    "#lookup-status",
+    "Personal email checks are currently unavailable",
+  );
+  assert.equal(await demo.locator("#lookup-email").isVisible(), false);
+  assert.equal(await demo.locator("#lookup-email").isDisabled(), true);
+  await demo.getByRole("button", { name: "View example results" }).click();
+  await demo.getByRole("heading", { name: "Example breach results" }).waitFor();
+  await textHas(demo, "#lookup-results", demoBreach.name);
+  await textHas(demo, "#lookup-fields", "Email addresses");
+  await demo.getByRole("link", { name: "Powered by LeakCheck" }).waitFor();
+  if (evidence) {
+    await demo.locator("article:has(#lookup-results)").screenshot({
+      path: join(evidence, "consumer-email-results.png"),
+    });
+  }
+  assert.deepEqual(
+    disabled.lookup.requests.map((r) => [r.method, r.path, r.body]),
+    [
+      ["GET", "/api/lookup/status", null],
+      ["GET", "/api/lookup/example", null],
+    ],
+  );
+  assert.deepEqual(disabled.errors, []);
+  await disabled.context.close();
+
+  for (const scenario of ["match", "none", "expired", "unavailable"]) {
+    const { page, context, errors, lookup } = await open(390, {}, "#check");
+    lookup.verify = scenario;
+    const address = page.getByLabel("Your email address", { exact: true });
+    const code = page.getByLabel("Verification code", { exact: true });
+    const initialUrl = page.url();
+    await address.fill(testEmail);
+    assert.deepEqual(
+      lookup.requests.map((r) => r.path),
+      ["/api/lookup/status"],
+    );
+    assert.equal(await code.isVisible(), false);
+    await page.getByRole("button", { name: "Send verification code" }).click();
+    await code.waitFor();
+    assert.equal(await address.inputValue(), "");
+    assert.equal(await page.locator("#lookup-results").isVisible(), false);
+    assert.equal(
+      await page.getByText(testBreach.name, { exact: true }).count(),
+      0,
+    );
+    await code.fill(testCode);
+    assert.deepEqual(
+      lookup.requests.map((r) => r.path),
+      ["/api/lookup/status", "/api/lookup/start"],
+    );
+    await page.getByRole("button", { name: "Check my breaches" }).click();
+
+    if (scenario === "match") {
+      await page
+        .getByRole("heading", { name: "Your breach results" })
+        .waitFor();
+      await textHas(page, "#lookup-results", testBreach.name);
+      await textHas(page, "#lookup-list", otherBreach.name);
+      assert.equal(
+        await page.locator("#lookup-list time").getAttribute("datetime"),
+        "2019-05",
+      );
+      await textHas(page, "#lookup-fields", "Usernames");
+      assert.doesNotMatch(
+        await page.locator("#lookup-list").textContent(),
+        /Usernames|Email addresses/,
+      );
+      assert.equal(await page.locator("#lookup-results img").count(), 0);
+      const targets = await page
+        .locator("#lookup-results a")
+        .evaluateAll((links) => links.map((link) => link.href));
+      assert.ok(
+        targets.every(
+          (target) =>
+            new URL(target).origin === base ||
+            target === "https://leakcheck.io/",
+        ),
+      );
+      const source = page.getByRole("link", { name: "Powered by LeakCheck" });
+      assert.equal(await source.isVisible(), true);
+      assert.equal(await source.getAttribute("href"), "https://leakcheck.io/");
+    } else if (scenario === "none") {
+      await textHas(page, "#lookup-results", /no known breaches/i);
+    } else {
+      await textHas(
+        page,
+        "#lookup-status",
+        scenario === "expired"
+          ? /code did not verify/i
+          : /lookup is unavailable/i,
+      );
+      assert.equal(
+        await page.getByText(/no known breaches/i).isVisible(),
+        false,
+      );
+      assert.equal(
+        await page.getByText(testBreach.name, { exact: true }).isVisible(),
+        false,
+      );
+    }
+
+    assert.equal(await code.inputValue(), "");
+    assert.match(
+      lookup.requests.at(-1).headers.cookie || "",
+      /__Host-lookupFixture=browser-proof/,
+    );
+    assert.equal(await page.evaluate(() => document.cookie), "");
+    assert.equal(page.url(), initialUrl);
+    assert.equal(context.pages().length, 1, "lookup must remain on the portal");
+    assert.deepEqual(
+      lookup.requests.map((r) => [
+        r.method,
+        r.path,
+        r.body && JSON.parse(r.body),
+      ]),
+      [
+        ["GET", "/api/lookup/status", null],
+        ["POST", "/api/lookup/start", { email: testEmail }],
+        ["POST", "/api/lookup/verify", { code: testCode }],
+      ],
+    );
+    assert.deepEqual(
+      await page.evaluate(() => [localStorage.length, sessionStorage.length]),
+      [0, 0],
+    );
+    for (const cookie of await context.cookies()) {
+      assert.ok(
+        !cookie.value.includes(testEmail) && !cookie.value.includes(testCode),
+      );
+    }
+    if (scenario === "match") {
+      await page.getByRole("button", { name: "Clear results" }).click();
+      assert.equal(await page.locator("#lookup-results").isVisible(), false);
+      assert.equal(
+        await page.getByText(testBreach.name, { exact: true }).count(),
+        0,
+      );
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  console.log(
+    "PASS email checks stay on-site, verify before showing results, distinguish no matches from errors and display inert breach data",
+  );
+}
+
 try {
   const { page, context, errors } = await open(1440);
-  assert.equal(providerRequests.length, 0);
+  assert.equal(rangeRequests.length, 0);
   assert.equal(
     await page.getByRole("heading", { name: "What can be exposed?" }).count(),
     1,
   );
-  const email = page.getByRole("link", { name: "Open email breach check" });
-  assert.equal(await email.getAttribute("href"), "https://haveibeenpwned.com/");
-  assert.match(await email.getAttribute("rel"), /noreferrer/);
-  assert.equal(await page.locator("input[type=email]").count(), 0);
   if (evidence) {
     await mkdir(evidence, { recursive: true });
     await page.screenshot({ path: join(evidence, "consumer-desktop.png") });
@@ -336,33 +554,11 @@ try {
   await page.getByRole("link", { name: "Check my exposure" }).click();
   assert.equal(new URL(page.url()).hash, "#check");
 
-  const emailProvider = "https://haveibeenpwned.com/";
-  let openedEmailCheck = false;
-  await context.route(emailProvider, async (route) => {
-    const request = route.request();
-    assert.equal(request.method(), "GET");
-    assert.equal(request.url(), emailProvider);
-    assert.equal(request.postData(), null);
-    assert.equal((await request.allHeaders()).referer, undefined);
-    openedEmailCheck = true;
-    await route.fulfill({
-      contentType: "text/html",
-      body: "<title>Provider fixture</title>",
-    });
-  });
-  const opened = context.waitForEvent("page");
-  await email.click();
-  const providerTab = await opened;
-  await providerTab.waitForLoadState();
-  assert.ok(openedEmailCheck);
-  assert.ok(await providerTab.evaluate(() => window.opener === null));
-  await providerTab.close();
-  await context.unroute(emailProvider);
-
+  await checkEmailLookup();
   const password = page.getByLabel("Password to check");
   const check = page.getByRole("button", { name: "Check privately" });
   await password.fill(synthetic);
-  assert.equal(providerRequests.length, 0, "typing sent a request");
+  assert.equal(rangeRequests.length, 0, "typing sent a request");
   await check.click();
   await textHas(page, "#password-status", "Found in known leaks");
   assert.equal(await password.inputValue(), "");
@@ -379,11 +575,10 @@ try {
     await check.click();
     await textHas(page, "#password-status", "No result was returned");
   }
-  assert.equal(providerRequests.length, 6);
-  for (const request of providerRequests) {
-    assert.equal(request.url, "https://api.pwnedpasswords.com/range/" + prefix);
+  assert.equal(rangeRequests.length, 6);
+  for (const request of rangeRequests) {
+    assert.equal(request.path, "/api/password-range/" + prefix);
     assert.equal(request.method, "GET");
-    assert.equal(request.headers["add-padding"], "true");
     assert.equal(request.body, null);
     assert.ok(
       !request.headers.referer &&
@@ -401,7 +596,7 @@ try {
   assert.deepEqual(browserState, [0, 0, ""]);
   assert.deepEqual(await context.cookies(), []);
   console.log(
-    "PASS private password check sends only five hash characters, uses padding, ignores padding hits and fails closed",
+    "PASS private password check sends only five hash characters to the same origin, ignores padding hits and fails closed",
   );
 
   const company = page.getByLabel("Company or website");
@@ -454,7 +649,7 @@ try {
   assert.equal(await draft.inputValue(), "");
   assert.equal(await draft.isEnabled(), false);
   assert.equal(
-    providerRequests.length,
+    rangeRequests.length,
     6,
     "a deletion action made an outbound request",
   );
@@ -563,7 +758,7 @@ try {
   assert.deepEqual(direct.errors, []);
   await direct.context.close();
   assert.equal(
-    providerRequests.length,
+    rangeRequests.length,
     6,
     "browsing and keyboard navigation must remain local",
   );
@@ -572,7 +767,7 @@ try {
   );
   assert.deepEqual(unexpected, []);
   console.log(
-    "PASS official email handoff, focused guides, narrow screens and no other outbound requests",
+    "PASS on-site lookup, focused guides, narrow screens and no off-site requests",
   );
   console.log("PASS consumer browser gate");
 } finally {

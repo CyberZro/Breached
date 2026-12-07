@@ -3,7 +3,7 @@ See if you have been breached and take control of your digital footprint.
 
 ## Breached · Personal privacy portal
 
-Choose an exposure type to see what it can mean and which recovery steps to take. Check a password privately in the browser, look up an email address on Have I Been Pwned, or prepare a personal-data deletion request. [Open the live portal](https://breached.cyberzro.com/) · [Portal and browser checks](docs/consumer-portal.md) · [Mobile view](eval/results/consumer/consumer-mobile.png)
+Choose an exposure type to see what it can mean and which recovery steps to take. Check a password privately, explore an email exposure report, or prepare a personal-data deletion request. Visitors can check their own address on Breached once verification mail is configured. [Open the live portal](https://breached.cyberzro.com/) · [Portal and browser checks](docs/consumer-portal.md) · [Mobile view](eval/results/consumer/consumer-mobile.png)
 
 ![Breached privacy field guide with the cobalt glass fingerprint and exposure selector](eval/results/consumer/consumer-desktop.png)
 

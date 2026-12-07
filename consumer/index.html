@@ -10,7 +10,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.pwnedpasswords.com; form-action 'none'; base-uri 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>Breached · Personal privacy tools</title>
     <link rel="stylesheet" href="./styles.css" />
@@ -180,24 +180,110 @@
           </p>
         </div>
         <div class="checks">
-          <article class="card">
+          <article class="card" aria-labelledby="email-title">
             <span class="card-icon" aria-hidden="true">@</span>
-            <h3>Email and personal information</h3>
+            <h3 id="email-title">Email and personal information</h3>
             <p>
-              Use Have I Been Pwned directly to look up an email address you
-              own. Review any known breaches and the types of data involved,
-              such as email addresses, passwords, names or phone numbers.
+              Verify your inbox to see which known breach sources mention your
+              email address. After verification, Breached sends only a hash of
+              your email address to LeakCheck.
             </p>
-            <a
+            <p class="lookup-credit" id="lookup-credit">
+              <a
+                href="https://leakcheck.io/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Powered by LeakCheck</a
+              >
+            </p>
+            <form
+              method="post"
+              id="lookup-start"
+              aria-describedby="lookup-help"
+              hidden
+            >
+              <label for="lookup-email">Your email address</label>
+              <div class="field-row">
+                <input
+                  type="email"
+                  id="lookup-email"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  maxlength="254"
+                  required
+                  disabled
+                />
+                <button class="button primary" type="submit" disabled>
+                  Send verification code
+                </button>
+              </div>
+              <p class="helper" id="lookup-help">
+                Breached emails you a code to confirm you own this address.
+                Enter it here to see your results.
+              </p>
+            </form>
+            <form
+              method="post"
+              id="lookup-verify"
+              aria-describedby="code-help"
+              hidden
+            >
+              <label for="lookup-code">Verification code</label>
+              <div class="field-row">
+                <input
+                  id="lookup-code"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  pattern="[0-9]{6}"
+                  minlength="6"
+                  maxlength="6"
+                  required
+                  disabled
+                />
+                <button class="button primary" type="submit" disabled>
+                  Check my breaches
+                </button>
+              </div>
+              <p class="helper" id="code-help">
+                Enter the six-digit code from your inbox within ten minutes. To
+                request a new code, start over.
+              </p>
+              <button class="plain-button" type="button" id="lookup-reset">
+                Start over
+              </button>
+            </form>
+            <p id="lookup-status" class="status" role="status"></p>
+            <button
               class="button secondary"
-              href="https://haveibeenpwned.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Open email breach check
-              <span class="arrow" aria-hidden="true"></span
-            ></a>
+              type="button"
+              id="lookup-example"
+              hidden
+            >
+              View example results
+            </button>
+
+            <section
+              id="lookup-results"
+              class="lookup-results"
+              aria-labelledby="lookup-heading"
+              hidden
+            >
+              <h4 id="lookup-heading" tabindex="-1"></h4>
+              <p id="lookup-summary"></p>
+              <ul id="lookup-list"></ul>
+              <p class="lookup-fields" id="lookup-fields" hidden></p>
+              <button type="button" class="plain-button" id="lookup-clear">
+                Clear results
+              </button>
+            </section>
             <p class="helper">
-              Opens Have I Been Pwned. You enter your email on their site.
+              A report may list usernames among the exposed data types. Breached
+              checks verified email addresses. A username alone cannot identify
+              an account owner.
             </p>
             <a
               class="text-link"
@@ -205,14 +291,20 @@
               data-topic="protect-email"
               >What to do with email and personal data results</a
             >
+            <noscript
+              ><p>
+                Enable JavaScript to run an email check or view an example on
+                this page.
+              </p></noscript
+            >
           </article>
           <article class="card" aria-labelledby="password-title">
             <span class="card-icon password-icon" aria-hidden="true">•••</span>
             <h3 id="password-title">Private password check</h3>
             <p>
               See if a password appears in known leaks. Your browser compares
-              matches locally and sends only the first five characters of a
-              fingerprint to Pwned Passwords.
+              matches locally. Breached forwards only the first five characters
+              of its digital fingerprint to Pwned Passwords.
             </p>
             <form id="password-form" aria-describedby="password-help">
               <label for="password">Password to check</label>
@@ -419,12 +511,7 @@
               </li>
             </ol>
             <p>
-              <a
-                href="https://haveibeenpwned.com/NotifyMe"
-                rel="noreferrer noopener"
-                target="_blank"
-                >Sign up for known breach alerts on Have I Been Pwned</a
-              >
+              <a href="#email-title">Check your email exposure on Breached</a>
             </p>
           </details>
           <details>

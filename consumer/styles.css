@@ -505,6 +505,51 @@ button:disabled {
   line-height: 1.46;
   margin-top: 0.48rem;
 }
+#lookup-example {
+  margin-block: 0.7rem 0.25rem;
+}
+.lookup-results {
+  margin-block: 1rem;
+  padding: 1rem 1.1rem;
+  background: #f3f5ff;
+  border-inline-start: 3px solid var(--cobalt);
+  overflow-wrap: anywhere;
+}
+.lookup-results h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+#lookup-summary,
+#lookup-list,
+#lookup-fields {
+  font-size: 0.94rem;
+}
+#lookup-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0 0;
+}
+#lookup-list li {
+  border-block-start: 1px solid #c8cee8;
+  padding-block: 0.65rem;
+}
+#lookup-list strong {
+  display: block;
+}
+#lookup-list time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.lookup-credit {
+  margin-block: 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.lookup-fields {
+  margin: 0.7rem 0 0.4rem;
+}
 .request-band {
   border-block: 1px solid #c6cddd;
   background: #e5eafb;
@@ -540,7 +585,7 @@ form > input + label {
   color: var(--muted);
   font-weight: 450;
 }
-input:is([type="password"], [type="text"], [type="url"]),
+input:is([type="password"], [type="text"], [type="url"], [type="email"]),
 textarea {
   display: block;
   width: 100%;
