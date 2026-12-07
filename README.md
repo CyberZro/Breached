@@ -3,7 +3,9 @@ See if you have been breached and take control of your digital footprint.
 
 ## Breached · Personal privacy portal
 
-The consumer website leads with known exposure checks, personal-data deletion drafts and security guides. Password matches are checked privately in the browser. Email and personal-data breach results open on Have I Been Pwned. The consumer site can be hosted separately from the private staff desk. [Consumer portal and browser checks](docs/consumer-portal.md)
+Choose an exposure type to see what it can mean and which recovery steps to take. Check a password privately in the browser, look up an email address on Have I Been Pwned, or prepare a personal-data deletion request. The consumer portal can be hosted separately from the private staff desk. [Portal and browser checks](docs/consumer-portal.md) · [Mobile view](eval/results/consumer/consumer-mobile.png)
+
+![Breached privacy field guide with the cobalt glass fingerprint and exposure selector](eval/results/consumer/consumer-desktop.png)
 
 ## CyberZro Breach Desk · Phase 2
 

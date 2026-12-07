@@ -1,4 +1,7 @@
+PASS exposure selector follows native keyboard navigation and focuses the selected recovery guide
+PASS recovery steps support keyboard and label selection, independent progress, deep links and reset on reload
 PASS private password check sends only five hash characters, uses padding, ignores padding hits and fails closed
 PASS deletion draft validates public links, preserves editable text and copies or downloads without delivery
+PASS responsive artwork, local font, primary navigation, reduced motion and no-JavaScript reading
 PASS official email handoff, focused guides, narrow screens and no other outbound requests
 PASS consumer browser gate

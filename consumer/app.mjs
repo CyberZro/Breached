@@ -268,15 +268,68 @@ downloadButton.addEventListener("click", () => {
   status(draftStatus, "Download started.");
 });
 
+const exposureChoices = document.querySelector(".explorer-choices");
+if (exposureChoices) {
+  const exposurePanels = document.querySelectorAll(".explorer-panel");
+
+  function showSelectedExposure() {
+    const selected = exposureChoices.querySelector("input:checked").value;
+    for (const panel of exposurePanels) {
+      panel.hidden = panel.dataset.exposure !== selected;
+    }
+  }
+
+  showSelectedExposure();
+  exposureChoices.addEventListener("change", showSelectedExposure);
+  exposureChoices.hidden = false;
+}
+
+const guideLists = document.querySelectorAll(".guides details > ol[id]");
+for (const list of guideLists) {
+  list.classList.add("guide-checklist");
+  for (const step of list.children) {
+    const label = document.createElement("label");
+    label.className = "guide-step";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.autocomplete = "off";
+    const wording = document.createElement("span");
+    wording.append(...step.childNodes);
+    label.append(checkbox, wording);
+    step.append(label);
+  }
+
+  const progress = document.createElement("p");
+  progress.className = "guide-progress";
+  progress.setAttribute("role", "status");
+  function countSteps() {
+    const checked = list.querySelectorAll("input:checked").length;
+    progress.textContent = `${checked} of ${list.children.length} steps done`;
+  }
+  countSteps();
+  list.after(progress);
+  list.addEventListener("change", countSteps);
+}
+const checklistHelp = document.querySelector("#checklist-help");
+if (guideLists.length && checklistHelp) checklistHelp.hidden = false;
+
+function revealLinkedGuide() {
+  const target = document.getElementById(location.hash.slice(1));
+  const guide = target?.closest(".guides details");
+  if (!guide) return;
+  guide.open = true;
+  guide.scrollIntoView({ block: "start" });
+  guide.querySelector("summary").focus({ preventScroll: true });
+}
+
+window.addEventListener("pageshow", revealLinkedGuide);
+window.addEventListener("hashchange", revealLinkedGuide);
 for (const link of document.querySelectorAll("[data-topic]")) {
   link.addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    const topic = document.getElementById(link.dataset.topic);
-    topic.open = true;
     if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-    topic.scrollIntoView({ block: "start" });
-    topic.querySelector("summary").focus({ preventScroll: true });
+    revealLinkedGuide();
   });
 }
