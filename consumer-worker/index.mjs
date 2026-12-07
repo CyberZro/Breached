@@ -15,6 +15,18 @@ const privacyHeaders = {
     "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
 };
 
+// This compatibility date supports manual redirects. Every upstream call treats
+// a 3xx as an error before reading the body or forwarding a Location header.
+function upstreamOptions() {
+  return {
+    cache: "no-store",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    redirect: "manual",
+    signal: AbortSignal.timeout(8000),
+  };
+}
+
 function json(value, status = 200, headers = {}) {
   return Response.json(value, {
     status,
@@ -227,7 +239,7 @@ INSERT INTO lookup_challenges (id,email_tag,ip_tag,issued_at,otp_tag)
 SELECT ?,?,?,?,?
 WHERE (SELECT count(*) FROM lookup_challenges WHERE email_tag=? AND issued_at>?) < 3
 AND (SELECT count(*) FROM lookup_challenges WHERE ip_tag=? AND issued_at>?) < 12
-AND (SELECT count(*) FROM lookup_challenges WHERE issued_at>?) < 250
+AND (SELECT count(*) FROM lookup_challenges WHERE issued_at>?) < 100
 `;
 
 async function start(request, env, value, now) {
@@ -274,11 +286,7 @@ async function start(request, env, value, now) {
         code +
         ". It expires in 10 minutes. Enter it only in the browser where you requested the check. If you did not request it, you can ignore this message.",
     }),
-    cache: "no-store",
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    redirect: "error",
-    signal: AbortSignal.timeout(8000),
+    ...upstreamOptions(),
   });
   void delivery.body?.cancel().catch(() => {});
   if (!delivery.ok) return error("unavailable", 503);
@@ -424,11 +432,7 @@ async function verify(request, env, value, now) {
       (await emailDigest(challenge.email));
     const response = await fetch(endpoint, {
       headers: { "User-Agent": "Breached-CyberZro (breached.cyberzro.com)" },
-      cache: "no-store",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
+      ...upstreamOptions(),
     });
     if (!response.ok) {
       void response.body?.cancel().catch(() => {});
@@ -459,11 +463,7 @@ async function passwordRange(prefix) {
         "Add-Padding": "true",
         "User-Agent": "Breached-CyberZro (breached.cyberzro.com)",
       },
-      cache: "no-store",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
+      ...upstreamOptions(),
     },
   );
   if (!upstream.ok) {

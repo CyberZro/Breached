@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import worker from "../consumer-worker/index.mjs";
@@ -52,7 +57,8 @@ function fixture(t) {
     assert.equal(init.cache, "no-store");
     assert.equal(init.credentials, "omit");
     assert.equal(init.referrerPolicy, "no-referrer");
-    assert.equal(init.redirect, "error");
+    assert.equal(init.redirect, "manual");
+    assert.ok(init.signal instanceof AbortSignal);
     assert.equal(new Headers(init.headers).has("Cookie"), false);
     if (url === "https://api.resend.com/emails") {
       assert.equal(init.headers.Authorization, "Bearer private-fixture-sender");
@@ -330,7 +336,7 @@ test("IP and global budgets bound email sends across different recipients", asyn
   const insert = sqlite.prepare(
     "INSERT INTO lookup_challenges (id,email_tag,ip_tag,issued_at) VALUES (?,?,?,?)",
   );
-  for (let i = 12; i < 250; i++)
+  for (let i = 12; i < 100; i++)
     insert.run(
       "fixture-id-" + i,
       "fixture-email-" + i,
@@ -431,4 +437,72 @@ test("documented zero and observed synthetic no-match, upstream failures and mal
       400,
     );
   }
+});
+
+test("redirects from each external service fail closed", async (t) => {
+  const { post, get, issue, state } = fixture(t);
+  state.passwordStatus = 302;
+  assert.equal((await get("/api/password-range/ABCDE")).status, 503);
+  state.deliveryStatus = 307;
+  assert.equal(
+    (await post("start", { email: "owner@example.invalid" })).status,
+    503,
+  );
+  state.deliveryStatus = 200;
+  const proof = await issue();
+  state.upstreamStatus = 308;
+  const result = await post("verify", { code: proof.code }, proof.cookie);
+  assert.equal(result.status, 503);
+  assert.equal(result.headers.has("location"), false);
+});
+
+test("workerd serves successful ranges and rejects upstream redirects on the deployed compatibility date", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "breached-workerd-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const worker = new URL("../consumer-worker/index.mjs", import.meta.url);
+  await copyFile(worker, join(dir, "index.mjs"));
+  const configSource = await readFile(
+    new URL("../cloudflare.config.ts", import.meta.url),
+    "utf8",
+  );
+  const date = configSource.match(
+    /compatibilityDate:\s*"([0-9]{4}-[0-9]{2}-[0-9]{2})"/,
+  )?.[1];
+  assert.ok(date, "expected a pinned compatibility date in Cloudflare config");
+  await writeFile(
+    join(dir, "config.capnp"),
+    `using Workerd = import "/workerd/workerd.capnp";
+ const config :Workerd.Config = (services = [
+   (name="portal",worker=(compatibilityDate="${date}",globalOutbound="fixture",modules=[
+      (name="check.mjs",esModule=embed "check.mjs"),(name="index.mjs",esModule=embed "index.mjs")])),
+   (name="fixture",worker=(compatibilityDate="${date}",modules=[(name="mock.mjs",esModule=embed "mock.mjs")]))
+ ]);`,
+  );
+  await writeFile(
+    join(dir, "mock.mjs"),
+    `export default {
+   fetch(request) {
+     if(request.url === "https://redirect.invalid/disallowed") return new Response("B".repeat(35)+":1");
+     if(request.headers.get("Add-Padding") !== "true") throw new Error("missing padding");
+     if(request.url === "https://api.pwnedpasswords.com/range/00000") return new Response("A".repeat(35)+":1");
+     if(request.url === "https://api.pwnedpasswords.com/range/00001") return Response.redirect("https://redirect.invalid/disallowed",307);
+     throw new Error("unexpected upstream target");
+   }
+ };`,
+  );
+  await writeFile(
+    join(dir, "check.mjs"),
+    `import portal from "./index.mjs";
+ export default {async test(){
+   const call=prefix=>portal.fetch(new Request("https://breached.cyberzro.com/api/password-range/"+prefix),{});
+   const good=await call("00000");
+   if(good.status!==200 || await good.text()!=="A".repeat(35)+":1") throw new Error("native range lookup failed");
+   const redirect=await call("00001");
+   if(redirect.status!==503 || redirect.headers.has("location")) throw new Error("upstream redirect was accepted");
+ }};`,
+  );
+  const runtime = createRequire(import.meta.url).resolve("workerd/bin/workerd");
+  await promisify(execFile)(runtime, ["test", join(dir, "config.capnp")], {
+    timeout: 20_000,
+  });
 });
