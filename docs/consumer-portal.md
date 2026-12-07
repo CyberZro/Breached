@@ -46,7 +46,11 @@ node tools/check_consumer.mjs
 
 ## Live release
 
-Cloudflare Workers Static Assets serves the seven files from `consumer/` at the custom domain attached to the `breached-cyberzro` Worker. The initial deployment was uploaded directly from commit `3ed4e3e`. To release a later change, deploy the updated asset set and preserve the header rules. [Live portal](https://breached.cyberzro.com/)
+Cloudflare Workers Static Assets serves the seven files from `consumer/` at the custom domain attached to the `breached-cyberzro` Worker. The production source branch is `codex/consumer-visual-design`. Cloudflare Workers Builds must be connected to this branch with non-production branch builds disabled. [Live portal](https://breached.cyberzro.com/)
+
+The Workers Builds production trigger runs from the repository root. Use `npm ci --no-audit --no-fund && npm run build:consumer` for the build command and `npm run deploy:consumer` for the deploy command. The build copies the public files listed in `tools/consumer_assets.mjs` and `consumer/_headers`, runs the browser gate on those exact bytes, and prepares `.consumer-release/` only on success. A failed build leaves the current version serving traffic. Use `npm run deploy:consumer -- --dry-run` to inspect the release locally. The Node version and the Linux Chromium, Playwright and Cloudflare CLI dependencies are pinned.
+
+Include these build watch paths: `consumer/*`, `tools/build_consumer.mjs`, `tools/check_consumer.mjs`, `tools/consumer_assets.mjs`, `cloudflare.config.ts`, `package.json`, `package-lock.json`, and `.node-version`. A commit to another branch can be merged onto the production branch when ready.
 
 The production module uses `text/javascript`, the artwork uses `image/webp` and the font uses `font/woff2`. The asset configuration applies these response headers to `/*`. The HTML also carries a CSP and referrer policy for local review.
 

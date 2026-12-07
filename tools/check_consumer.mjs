@@ -4,30 +4,57 @@ import { mkdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { publicFiles } from "./consumer_assets.mjs";
 
 const require = createRequire(new URL("../web/package.json", import.meta.url));
 const { chromium } = require("playwright-core");
-const files = new Map([
-  ["/", ["index.html", "text/html"]],
-  ["/styles.css", ["styles.css", "text/css"]],
-  ["/app.mjs", ["app.mjs", "text/javascript"]],
-  ["/art/fingerprint.webp", ["art/fingerprint.webp", "image/webp"]],
-  [
-    "/art/fingerprint-mobile.webp",
-    ["art/fingerprint-mobile.webp", "image/webp"],
-  ],
-  [
-    "/type/instrument-serif.woff2",
-    ["type/instrument-serif.woff2", "font/woff2"],
-  ],
-]);
+const siteDir =
+  process.env.CONSUMER_SITE_DIR ||
+  fileURLToPath(new URL("../consumer/", import.meta.url));
 const assets = new Map(
   await Promise.all(
-    Array.from(files, async ([route, [name, mime]]) => [
-      route,
-      [await readFile(new URL("../consumer/" + name, import.meta.url)), mime],
+    Array.from(publicFiles, async ([name, mime]) => [
+      name === "index.html" ? "/" : "/" + name,
+      [await readFile(join(siteDir, name)), mime],
     ]),
   ),
+);
+assets.set("/index.html", assets.get("/"));
+const releaseHeaders = new Map();
+let currentHeaders;
+for (const line of (await readFile(join(siteDir, "_headers"), "utf8")).split(
+  /\r?\n/,
+)) {
+  if (!line.trim() || line.trimStart().startsWith("#")) continue;
+  if (line.startsWith("/")) {
+    currentHeaders = {};
+    releaseHeaders.set(line.trim(), currentHeaders);
+  } else {
+    const header = /^\s+([\w-]+):\s*(.+)$/.exec(line);
+    assert.ok(header && currentHeaders, "invalid Cloudflare header rule");
+    currentHeaders[header[1].toLowerCase()] = header[2].trim();
+  }
+}
+const globalHeaders = releaseHeaders.get("/*");
+assert.equal(
+  globalHeaders?.["content-security-policy"],
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.pwnedpasswords.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+);
+assert.equal(globalHeaders["referrer-policy"], "no-referrer");
+assert.equal(globalHeaders["x-content-type-options"], "nosniff");
+assert.equal(
+  globalHeaders["permissions-policy"],
+  "camera=(), microphone=(), geolocation=()",
+);
+for (const route of ["/", "/index.html"]) {
+  assert.match(
+    releaseHeaders.get(route)?.["cache-control"] || "",
+    /(?:^|,\s*)no-transform(?:,|$)/,
+  );
+}
+console.log(
+  "PASS Cloudflare privacy headers including both HTML no-transform rules",
 );
 const server = createServer((req, res) => {
   const asset = req.method === "GET" && assets.get(req.url);
@@ -37,9 +64,8 @@ const server = createServer((req, res) => {
   }
   res.writeHead(200, {
     "Content-Type": asset[1],
-    "Content-Security-Policy": "frame-ancestors 'none'",
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
+    ...globalHeaders,
+    ...releaseHeaders.get(req.url),
   });
   res.end(asset[0]);
 });

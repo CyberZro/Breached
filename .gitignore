@@ -5,3 +5,8 @@
 /web/tsconfig.tsbuildinfo
 __pycache__/
 *.pyc
+
+/node_modules/
+/.consumer-build-*/
+/.consumer-release/
+/.cloudflare/
